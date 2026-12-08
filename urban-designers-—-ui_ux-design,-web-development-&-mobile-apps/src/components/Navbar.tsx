@@ -95,6 +95,11 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
         </nav>
 
         <div className="flex shrink-0 items-center gap-3">
+          <SocialIconButton
+                 platform="instagram"
+                 href={STUDIO_CONTACT.instagramHref}
+                 surface="dark"
+                 shadowTone="white"/> 
           <button
             type="button"
             onClick={() => go('/contact')}
