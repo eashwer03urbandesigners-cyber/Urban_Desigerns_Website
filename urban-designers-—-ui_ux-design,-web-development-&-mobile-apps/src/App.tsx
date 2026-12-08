@@ -194,6 +194,14 @@ export default function App() {
         navigateWithWipe('/contact', 'cobalt', 'CONTACT');
         return;
       }
+      if(route === '/about'){
+        navigateWithWipe('/about','cobalt','ABOUT');
+        return;
+      }
+      if(route === '/services'){
+        navigateWithWipe('/services','cobalt','SERVICES');
+        return;
+      }
       navigate(route);
     },
     [navigate, navigateWithWipe],
