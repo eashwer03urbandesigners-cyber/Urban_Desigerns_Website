@@ -183,8 +183,8 @@ export function AboutSection({ onNavigate, showAllDetails = false }: AboutSectio
 
       <div className="relative z-10 mx-auto max-w-[1440px] px-6 py-20 sm:px-10 lg:px-14 lg:py-28">
         {/* Split Header & Description */}
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
-          <div className="lg:col-span-5">
+        <div className="grid min-w-0 grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-10">
+          <div className="min-w-0 lg:col-span-5">
             <div className="inline-flex -rotate-1 items-center gap-3 border-2 border-[var(--black)] bg-[var(--yellow)] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--black)] shadow-[4px_4px_0_var(--black)]">
               <LogoAsterisk className="animate-spin-slow h-4 w-4 text-[var(--cobalt)]" strokeWidth={11} />
               <span>Digital Product Studio</span>
@@ -194,9 +194,11 @@ export function AboutSection({ onNavigate, showAllDetails = false }: AboutSectio
               ref={headlineRef}
               className="mt-5 font-display font-black uppercase text-[var(--black)]"
               style={{
-                fontSize: 'clamp(2.3rem, 5.4vw, 4.75rem)',
-                lineHeight: 0.96,
-              }}
+                     fontSize: 'clamp(2.2rem, 4.2vw, 3.6rem)',
+                     lineHeight: 0.98,
+                     maxWidth: '100%',
+                     overflowWrap: 'break-word',
+}}
             >
               {ABOUT_HEADLINE_WORDS.map((word, idx) => (
                 <span key={word} className="mr-[0.22em] inline-block overflow-hidden py-0.5">
@@ -223,8 +225,8 @@ export function AboutSection({ onNavigate, showAllDetails = false }: AboutSectio
             </p>
           </div>
 
-          <div className="lg:col-span-7 lg:pt-4">
-            <p className="max-w-2xl text-lg font-medium leading-relaxed text-[var(--black)] sm:text-xl">
+          <div className="min-w-0 lg:col-span-7 lg:pt-4">
+            <p className="max-w-2xl text-base font-medium leading-relaxed text-[var(--black)] sm:text-xl">
               {STUDIO_STORY.story}
             </p>
 
