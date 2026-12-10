@@ -373,27 +373,138 @@ export const STUDIO_WORK: StudioWorkItem[] = [
 export const ABOUT_BREAKDOWN = [
   {
     index: '01',
-    title: 'Design',
+    title: 'Software Products',
     tone: 'cobalt' as const,
     tilt: '-rotate-2',
     detail:
-      'Distinctive visual identities, editorial interfaces, and responsive product layouts crafted with unmistakable hierarchy.',
+      'Self-developed mobile and web applications researched, designed, and engineered in-house—built as enduring digital products rather than one-off templates.',
   },
   {
     index: '02',
-    title: 'Define',
+    title: 'Store Publishing',
     tone: 'yellow' as const,
     tilt: 'rotate-1',
     detail:
-      'Clear product scope, information architecture, and focused workflows built around real business operations.',
+      'Direct publishing and lifecycle management of our own mobile and web applications on the Google Play Store, Apple App Store, and modern web platforms.',
   },
   {
     index: '03',
-    title: 'Deliver',
+    title: 'Client IT Services',
     tone: 'black' as const,
     tilt: '-rotate-1',
     detail:
-      'Production-ready web platforms, Android & iOS applications, and modular design systems built to run reliably.',
+      'Custom UI/UX design, web design and development, mobile app engineering, and ongoing page operations delivered for businesses alongside our product roadmap.',
+  },
+];
+
+export interface AboutOperatingTrack {
+  index: string;
+  id: string;
+  label: string;
+  headline: string;
+  description: string;
+  platforms: string[];
+  deliverables: string[];
+}
+
+export const ABOUT_COMPANY = {
+  eyebrow: 'Software Product & IT Services Company',
+  headlineWords: ['Product', 'Company.', 'Client', 'Craft.'],
+  stickerTagline: 'Self-Developed Apps & Client Software',
+  natureOfBusinessTitle: 'Nature of Business & Core Scope',
+  natureOfBusiness:
+    'Software product development and IT services, including UI/UX design, mobile application development, web design and development, and publishing of self-developed mobile and web applications on app stores (Google Play Store and Apple App Store).',
+  overview:
+    'URBAN DESIGNERS is a product-based software development and IT services company. Our primary focus is building, refining, and publishing our own self-developed mobile and web applications across the Google Play Store, Apple App Store, and the web—while partnering with ambitious businesses to engineer custom client websites, mobile apps, and UI/UX systems alongside our internal product line.',
+  productFirstNote:
+    'Because we ship and maintain our own software products in live app stores every day, every client project benefits directly from battle-tested architecture, real-world store compliance, and long-term product thinking.',
+  platforms: [
+    {
+      name: 'Google Play Store',
+      detail: 'Self-developed Android applications & production store releases',
+    },
+    {
+      name: 'Apple App Store',
+      detail: 'iOS application builds, review compliance & ongoing updates',
+    },
+    {
+      name: 'Web & WWW Platforms',
+      detail: 'Modern web apps, responsive websites & cloud-connected systems',
+    },
+  ],
+  advantages: [
+    {
+      index: '01',
+      title: 'Product-Based Foundation',
+      detail:
+        'We invest continuously in proprietary mobile and web software—owning the full lifecycle from product ideation and UI architecture to live user feedback and iteration.',
+    },
+    {
+      index: '02',
+      title: 'Client Projects Alongside',
+      detail:
+        'Businesses engage our engineers and designers directly for bespoke web development, iOS & Android apps, UI/UX systems, and dedicated page handling.',
+    },
+    {
+      index: '03',
+      title: 'App Store Release Mastery',
+      detail:
+        'Publishing our own applications on Google Play and the Apple App Store keeps our deployment pipelines, security hygiene, and store review workflows sharp.',
+    },
+    {
+      index: '04',
+      title: 'Unified Web & Mobile Stack',
+      detail:
+        'Shared TypeScript, React, React Native, and design token foundations let both our internal products and client builds launch faster with clean code ownership.',
+    },
+  ],
+};
+
+export const ABOUT_OPERATING_TRACKS: AboutOperatingTrack[] = [
+  {
+    index: '01',
+    id: 'in-house-products',
+    label: 'In-House Products',
+    headline: 'Self-developed mobile and web software built and owned from the ground up.',
+    description:
+      'As a product-based company, we conceive, design, and engineer our own software applications internally. Every release is shaped around real everyday utility, clean interface clarity, and dependable performance across devices.',
+    platforms: ['Google Play Store', 'Apple App Store', 'Web Applications (WWW)'],
+    deliverables: [
+      'Product Research & Architecture',
+      'Proprietary UI/UX Systems',
+      'Cross-Platform Mobile & Web Builds',
+      'Continuous Feature Updates',
+    ],
+  },
+  {
+    index: '02',
+    id: 'store-publishing',
+    label: 'App Store Publishing',
+    headline: 'End-to-end publishing across Google Play, Apple App Store, and the web.',
+    description:
+      'We handle the complete release pipeline for self-developed applications—covering bundle signing, store metadata, privacy and platform policy compliance, staged rollouts, and post-release monitoring on both major mobile stores and web domains.',
+    platforms: ['Google Play Console', 'App Store Connect', 'Production Web Hosting'],
+    deliverables: [
+      'Play Store & App Store Submissions',
+      'Compliance & Review Readiness',
+      'Versioned OTA & Binary Releases',
+      'Crash & Performance Monitoring',
+    ],
+  },
+  {
+    index: '03',
+    id: 'client-it-services',
+    label: 'Client Projects & IT',
+    headline: 'Dedicated software development, web, mobile, and UI/UX delivery for clients.',
+    description:
+      'Alongside our own product portfolio, we deliver tailored IT services and software projects for startups and growing enterprises—covering custom websites, Android & iOS apps, interface redesigns, and ongoing webpage and social handling.',
+    platforms: ['Custom Web Platforms', 'Client iOS & Android Apps', 'UI/UX & Page Ops'],
+    deliverables: [
+      'Website Design & Engineering',
+      'Client Mobile App Development',
+      'Figma UI/UX Design Systems',
+      'Webpage & Social Handling',
+    ],
   },
 ];
 
@@ -530,25 +641,25 @@ export const STUDIO_FAQS: StudioFaq[] = [
     id: 'faq-specialization',
     question: 'What does URBAN DESIGNERS specialize in?',
     answer:
-      'URBAN DESIGNERS is a digital product studio focused on custom website development, iOS and Android mobile apps, UI/UX design, and page handling across webpage handling and social media handling.',
+      'URBAN DESIGNERS is a software product development and IT services company. Alongside developing and publishing our own mobile and web applications on the Google Play Store and Apple App Store, we build custom websites, iOS/Android client apps, UI/UX design systems, and manage webpage and social media handling.',
   },
   {
     id: 'faq-difference',
-    question: 'What sets URBAN DESIGNERS apart from template agencies?',
+    question: 'What sets a product-based IT company apart from template agencies?',
     answer:
-      'Designers and engineers collaborate from day one under one roof—no generic templates or messy handoffs. Every typography system, interaction, and layout is built specifically for your product and engineered for production speed.',
+      'Because we build, launch, and maintain our own software products on live app stores, every architecture pattern, store compliance check, and UI interaction we bring to client projects is proven in real production—never generic templates.',
   },
   {
     id: 'faq-workflow',
-    question: 'How does URBAN DESIGNERS take a project from idea to launch?',
+    question: 'How does URBAN DESIGNERS take a product or client project to launch?',
     answer:
-      'We work through clear, transparent milestones—Design, Define, and Deliver—with direct communication, live preview links, and full ownership of your Figma files and production code upon completion.',
+      'We work through clear milestones from product architecture and interactive Figma prototyping to full-stack web or mobile engineering, Google Play / Apple App Store deployment, and full source-code ownership.',
   },
   {
     id: 'faq-kickoff',
     question: 'Who does URBAN DESIGNERS work with and how can we start?',
     answer:
-      'We partner with founders, startups, creative brands, and growing businesses across web, mobile, and brand launches. Send a brief through our Contact page, WhatsApp, or email and we will reply with clear scope options.',
+      'Alongside our self-developed product line, we partner with founders, startups, and growing businesses on custom web, mobile, and UI/UX engagements. Send a brief via our Contact page, WhatsApp, or email to receive clear scope options.',
   },
 ];
 

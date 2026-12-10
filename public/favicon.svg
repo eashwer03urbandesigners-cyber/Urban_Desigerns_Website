@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="12" fill="#FFDF55" />
-  <g transform="translate(6, 18.5) scale(0.104)">
+  <g transform="translate(6, 18) scale(0.104)">
     <path
-      d="M0 0 H92 V132 A34 34 0 0 0 160 132 V0 H220 V244 C205 256 178 260 144 260 C58 260 0 218 0 144 Z"
+      d="M0 0 H92 L84 112 A37 43 0 0 0 158 112 L150 0 H197 V250 C180 264 154 269 121 269 C45 269 0 228 0 165 Z"
       fill="#1645FF"
     />
     <path
-      d="M226 0 H334 C394 0 422 36 428 84 L500 0 V260 L428 176 C422 224 394 260 334 260 H226 V0 Z M290 90 V170 H342 C368 170 382 156 382 130 C382 104 368 90 342 90 H290 Z"
+      d="M201 2 H298 C378 2 428 24 446 76 L500 3 V258 L446 185 C428 237 378 263 298 263 H201 V2 Z M285 111 H348 A21 21 0 0 1 348 153 H285 Z"
       fill="#1645FF"
       fill-rule="evenodd"
       clip-rule="evenodd"

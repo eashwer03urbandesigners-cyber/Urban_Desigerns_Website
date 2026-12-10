@@ -2,9 +2,9 @@ import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import {
   ABOUT_BREAKDOWN,
+  ABOUT_COMPANY,
   STUDIO_CONTACT,
   STUDIO_SERVICES,
-  STUDIO_STORY,
   StudioRoute,
 } from '../data/studioData';
 import {
@@ -14,14 +14,14 @@ import {
   SlitDivider,
   SocialIconButton,
 } from './BrandLogo';
-import { ScrollParallax, STUDIO_SPRING } from './HomeMotionPrimitives';
+import { MotionReveal, ScrollParallax, STUDIO_SPRING } from './HomeMotionPrimitives';
 
 interface AboutSectionProps {
   onNavigate?: (route: StudioRoute) => void;
   showAllDetails?: boolean;
 }
 
-const ABOUT_HEADLINE_WORDS = ['About', 'Urban', 'Designers.'];
+const ABOUT_HEADLINE_WORDS = ABOUT_COMPANY.headlineWords;
 const TRIO_START_DEG = [-6, 5, -5];
 const TRIO_END_DEG = [-2, 1, -1];
 
@@ -199,7 +199,7 @@ export function AboutSection({ onNavigate, showAllDetails = false }: AboutSectio
               className="inline-flex -rotate-1 items-center gap-3 border-2 border-[var(--black)] bg-[var(--yellow)] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--black)] shadow-[4px_4px_0_var(--black)]"
             >
               <LogoAsterisk className="animate-spin-slow h-4 w-4 text-[var(--cobalt)]" strokeWidth={11} />
-              <span>Digital Product Studio</span>
+              <span>{ABOUT_COMPANY.eyebrow}</span>
             </motion.div>
 
             <h2
@@ -235,19 +235,56 @@ export function AboutSection({ onNavigate, showAllDetails = false }: AboutSectio
             <motion.p
               whileHover={prefersReduced ? undefined : { rotate: 0, scale: 1.03 }}
               transition={STUDIO_SPRING}
-              className="mt-5 inline-block -rotate-2 border-2 border-[var(--black)] bg-[var(--white)] px-4 py-1 font-script text-3xl font-bold text-[var(--cobalt)] shadow-[4px_4px_0_var(--black)]"
+              className="mt-5 inline-block -rotate-2 border-2 border-[var(--black)] bg-[var(--white)] px-4 py-1.5 font-script text-2xl font-bold text-[var(--cobalt)] shadow-[4px_4px_0_var(--black)] sm:text-3xl"
             >
-              “{STUDIO_STORY.tagline}”
+              “{ABOUT_COMPANY.stickerTagline}”
             </motion.p>
           </div>
 
-          <div className="min-w-0 lg:col-span-7 lg:pt-4">
+          <div className="min-w-0 lg:col-span-7 lg:pt-2">
             <p className="max-w-2xl text-base font-medium leading-relaxed text-[var(--black)] sm:text-xl">
-              {STUDIO_STORY.story}
+              {ABOUT_COMPANY.overview}
             </p>
 
+            {/* Nature of Business Official Scope Card */}
+            <MotionReveal delay={0.06} className="mt-7">
+              <div className="border-2 border-[var(--black)] bg-[var(--white)] p-5 shadow-[6px_6px_0_var(--cobalt)] sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[var(--black)]/15 pb-3">
+                  <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--cobalt)]">
+                    <LogoAsterisk className="h-3.5 w-3.5" strokeWidth={12} />
+                    <span>{ABOUT_COMPANY.natureOfBusinessTitle}</span>
+                  </span>
+                  <span className="border-2 border-[var(--black)] bg-[var(--yellow)] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[var(--black)]">
+                    Product + Client Delivery
+                  </span>
+                </div>
+
+                <p className="mt-3.5 text-sm font-semibold leading-relaxed text-[var(--black)] sm:text-base">
+                  {ABOUT_COMPANY.natureOfBusiness}
+                </p>
+
+                <div className="mt-4 grid grid-cols-1 gap-3 border-t-2 border-[var(--black)]/15 pt-4 sm:grid-cols-3">
+                  {ABOUT_COMPANY.platforms.map((platform) => (
+                    <motion.div
+                      key={platform.name}
+                      whileHover={prefersReduced ? undefined : { y: -2 }}
+                      transition={STUDIO_SPRING}
+                      className="border-2 border-[var(--black)] bg-[var(--neutral)] p-3"
+                    >
+                      <div className="font-display text-xs font-black uppercase text-[var(--cobalt)]">
+                        {platform.name}
+                      </div>
+                      <p className="mt-1 text-xs leading-snug text-[var(--black)]/80">
+                        {platform.detail}
+                      </p>
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+            </MotionReveal>
+
             {/* Primary Actions + Icon-only Instagram / WhatsApp Buttons */}
-            <div className="mt-9 flex flex-wrap items-center gap-4">
+            <div className="mt-8 flex flex-wrap items-center gap-4">
               {onNavigate && (
                 <PillNotchButton
                   type="button"
@@ -388,11 +425,11 @@ export function AboutSection({ onNavigate, showAllDetails = false }: AboutSectio
           })}
         </div>
 
-        {/* Stacked Services List — Per-row viewport replay: slit line draws across, then number & title slide up from mask (0.08s stagger) */}
+        {/* Stacked Capabilities & Services List — Per-row viewport replay: slit line draws across, then number & title slide up from mask (0.08s stagger) */}
         <div className="mt-16 border-t-2 border-[var(--cobalt)] pt-12">
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
             <span className="inline-block border-2 border-[var(--black)] bg-[var(--cobalt)] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--yellow)] shadow-[4px_4px_0_var(--black)]">
-              Capabilities &amp; Disciplines
+              IT Services &amp; Client Capabilities
             </span>
             {onNavigate && (
               <button

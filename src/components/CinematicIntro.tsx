@@ -245,7 +245,7 @@ export function CinematicIntro({ visible, onComplete }: CinematicIntroProps) {
       {/* Exact Shared Canonical Lockup — identical colours & geometry to Hero [data-hero-logo-slot] */}
       <div
         ref={flipSourceRef}
-        className="relative z-20 aspect-[500/348] w-[84vw] max-w-[660px] will-change-transform sm:w-[68vw] lg:w-[52vw]"
+        className="relative z-20 aspect-[550/378] w-[84vw] max-w-[660px] will-change-transform sm:w-[68vw] lg:w-[52vw]"
       >
         <StudioLogoLockup
           data-testid="intro-lockup"

@@ -142,7 +142,7 @@ export function HeroSection({
             data-hero-logo-slot
             whileHover={prefersReduced ? undefined : { scale: 1.025 }}
             transition={STUDIO_SPRING}
-            className="group relative aspect-[500/348] w-[min(66vw,224px)] p-2 sm:w-[min(60vw,390px)] sm:p-4 lg:w-[min(42vw,520px)]"
+            className="group relative aspect-[550/378] w-[min(66vw,224px)] p-2 sm:w-[min(60vw,390px)] sm:p-4 lg:w-[min(42vw,520px)]"
             style={{
               opacity: introActive ? 0 : 1,
               perspective: 900,

@@ -1,17 +1,17 @@
 import { ButtonHTMLAttributes, forwardRef, ReactNode, RefObject } from 'react';
 
 /**
- * Canonical SVG paths for the URBAN DESIGNERS UD monolith (viewBox="0 0 500 260").
- * - U (x: 0..220, y: 0..260): wide left stem, open vertical slot counter, rounded bowl, clean slit edge.
- * - Slit: 6 SVG units separating U (220) and D (226).
- * - D (x: 226..500, y: 0..260): bold rounded D bowl merging into the notched right-hand wing points (500,0 and 500,260),
- *   with a compact rounded-right counter.
+ * Canonical SVG paths for the URBAN DESIGNERS UD monolith matched directly to the official brand mark.
+ * - U (x: 0..197, y: 0..269): asymmetric heavy left stem, tapered vertical slot cutout, rounded bowl, clean slit edge.
+ * - Slit: 4 SVG units separating U (197) and D (201).
+ * - D (x: 201..500, y: 2..263): bold rounded D bowl pinching into upper/lower wing diagonals flush to x=500,
+ *   with a compact flat-left rounded-right pill counter.
  */
 export const U_MONOLITH_PATH =
-  'M0 0 H92 V132 A34 34 0 0 0 160 132 V0 H220 V244 C205 256 178 260 144 260 C58 260 0 218 0 144 Z';
+  'M0 0 H92 L84 112 A37 43 0 0 0 158 112 L150 0 H197 V250 C180 264 154 269 121 269 C45 269 0 228 0 165 Z';
 
 export const D_MONOLITH_PATH =
-  'M226 0 H334 C394 0 422 36 428 84 L500 0 V260 L428 176 C422 224 394 260 334 260 H226 V0 Z M290 90 V170 H342 C368 170 382 156 382 130 C382 104 368 90 342 90 H290 Z';
+  'M201 2 H298 C378 2 428 24 446 76 L500 3 V258 L446 185 C428 237 378 263 298 263 H201 V2 Z M285 111 H348 A21 21 0 0 1 348 153 H285 Z';
 
 interface LogoAsteriskProps {
   className?: string;
@@ -303,13 +303,13 @@ interface StudioLogoLockupProps {
 }
 
 /**
- * Single Canonical URBAN DESIGNERS Logo Lockup shared verbatim between Intro final held frame and Hero.
- * Unified viewBox (0 0 500 348):
- * - Top-left: "URBAN" small bold wide sans aligned flush to U's left edge (x=0).
- * - Top-right: 8-point geometric asterisk centered at (480, 20).
- * - Center (y=44..304): U + thin vertical slit + rounded-wing D monolith.
- * - Bottom-left: 8-point geometric asterisk centered at (20, 326).
- * - Bottom-right: "DESIGNERS" aligned flush to D's right edge (x=500), tight to monolith.
+ * Single Canonical URBAN DESIGNERS Logo Lockup shared verbatim between Intro final held frame and Hero,
+ * matching the official brand image proportions (viewBox="0 0 550 378"):
+ * - Top-left: "URBAN" aligned flush to U's left edge (x=0).
+ * - Top-right: 8-point geometric asterisk centered above D's right wing at (483, 21).
+ * - Center (y=54..323): U + thin vertical slit + winged D monolith.
+ * - Bottom-left: 8-point geometric asterisk centered at (17, 349).
+ * - Bottom-right: "DESIGNERS" aligned below the D belly extending past the right wing edge.
  */
 export const StudioLogoLockup = forwardRef<SVGSVGElement, StudioLogoLockupProps>(
   function StudioLogoLockup(
@@ -327,7 +327,7 @@ export const StudioLogoLockup = forwardRef<SVGSVGElement, StudioLogoLockupProps>
       <svg
         ref={svgRef}
         data-testid={testId}
-        viewBox="0 0 500 348"
+        viewBox="0 0 550 378"
         fill="none"
         aria-label="URBAN DESIGNERS logo lockup"
         className={className}
@@ -336,31 +336,31 @@ export const StudioLogoLockup = forwardRef<SVGSVGElement, StudioLogoLockupProps>
         <text
           ref={refs?.urbanText}
           x="0"
-          y="31"
+          y="41"
           textAnchor="start"
           fill={monolithColor}
           fontFamily='"Space Grotesk", ui-sans-serif, system-ui, sans-serif'
           fontWeight="700"
-          fontSize="24"
+          fontSize="28"
           letterSpacing="0.02em"
         >
           URBAN
         </text>
 
-        {/* Top-right 8-point Asterisk */}
-        <g ref={refs?.asteriskTr} transform="translate(480, 20)">
+        {/* Top-right 8-point Asterisk positioned above the D wing */}
+        <g ref={refs?.asteriskTr} transform="translate(483, 21)">
           <g className={spinAsterisks ? 'animate-spin-slow' : ''}>
-            <g stroke={asteriskColor} strokeWidth="4.2" strokeLinecap="butt">
-              <line x1="0" y1="-15" x2="0" y2="15" />
-              <line x1="-15" y1="0" x2="15" y2="0" />
-              <line x1="-10.6" y1="-10.6" x2="10.6" y2="10.6" />
-              <line x1="10.6" y1="-10.6" x2="-10.6" y2="10.6" />
+            <g stroke={asteriskColor} strokeWidth="4.4" strokeLinecap="butt">
+              <line x1="0" y1="-17" x2="0" y2="17" />
+              <line x1="-17" y1="0" x2="17" y2="0" />
+              <line x1="-12" y1="-12" x2="12" y2="12" />
+              <line x1="12" y1="-12" x2="-12" y2="12" />
             </g>
           </g>
         </g>
 
-        {/* Center UD Monolith (y: 44 .. 304) */}
-        <g transform="translate(0, 44)">
+        {/* Center UD Monolith (x: 0..500, y: 54..323) */}
+        <g transform="translate(0, 54)">
           <g ref={refs?.uGroup}>
             <path d={U_MONOLITH_PATH} fill={monolithColor} />
           </g>
@@ -370,27 +370,27 @@ export const StudioLogoLockup = forwardRef<SVGSVGElement, StudioLogoLockupProps>
         </g>
 
         {/* Bottom-left 8-point Asterisk */}
-        <g ref={refs?.asteriskBl} transform="translate(20, 326)">
+        <g ref={refs?.asteriskBl} transform="translate(17, 349)">
           <g className={spinAsterisks ? 'animate-spin-slow' : ''}>
-            <g stroke={asteriskColor} strokeWidth="4.2" strokeLinecap="butt">
-              <line x1="0" y1="-15" x2="0" y2="15" />
-              <line x1="-15" y1="0" x2="15" y2="0" />
-              <line x1="-10.6" y1="-10.6" x2="10.6" y2="10.6" />
-              <line x1="10.6" y1="-10.6" x2="-10.6" y2="10.6" />
+            <g stroke={asteriskColor} strokeWidth="4.4" strokeLinecap="butt">
+              <line x1="0" y1="-17" x2="0" y2="17" />
+              <line x1="-17" y1="0" x2="17" y2="0" />
+              <line x1="-12" y1="-12" x2="12" y2="12" />
+              <line x1="12" y1="-12" x2="-12" y2="12" />
             </g>
           </g>
         </g>
 
-        {/* Bottom-right DESIGNERS label aligned flush to D right edge (x=500) */}
+        {/* Bottom-right DESIGNERS label extending cleanly under D's wing */}
         <text
           ref={refs?.designersText}
-          x="500"
-          y="335"
+          x="542"
+          y="358"
           textAnchor="end"
           fill={monolithColor}
           fontFamily='"Space Grotesk", ui-sans-serif, system-ui, sans-serif'
           fontWeight="700"
-          fontSize="24"
+          fontSize="28"
           letterSpacing="0.02em"
         >
           DESIGNERS
@@ -408,7 +408,7 @@ interface BrandMarkCompactProps {
 }
 
 /**
- * Compact UD Monolith + corner 8-point asterisk mark used in Navbar, Footer, Wipe curtains, Studio card, and Work cards.
+ * Compact UD Monolith + top-right 8-point asterisk mark used in Navbar, Wipe curtains, Studio card, and Showcase card.
  */
 export function BrandMarkCompact({
   monolithColor = 'var(--cobalt)',
@@ -416,20 +416,20 @@ export function BrandMarkCompact({
   className = 'h-7 w-auto',
 }: BrandMarkCompactProps) {
   return (
-    <svg viewBox="0 0 544 268" fill="none" aria-hidden="true" className={className}>
-      <g transform="translate(0, 8)">
-        <path d={U_MONOLITH_PATH} fill={monolithColor} />
-        <path d={D_MONOLITH_PATH} fill={monolithColor} fillRule="evenodd" clipRule="evenodd" />
+    <svg viewBox="0 0 510 318" fill="none" aria-hidden="true" className={className}>
+      {/* Top-right 8-point Asterisk positioned above the D wing */}
+      <g transform="translate(483, 21)">
+        <g stroke={asteriskColor} strokeWidth="4.8" strokeLinecap="butt">
+          <line x1="0" y1="-17" x2="0" y2="17" />
+          <line x1="-17" y1="0" x2="17" y2="0" />
+          <line x1="-12" y1="-12" x2="12" y2="12" />
+          <line x1="12" y1="-12" x2="-12" y2="12" />
+        </g>
       </g>
 
-      {/* Top-right 8-point Asterisk */}
-      <g transform="translate(522, 24)">
-        <g stroke={asteriskColor} strokeWidth="5.5" strokeLinecap="butt">
-          <line x1="0" y1="-18" x2="0" y2="18" />
-          <line x1="-18" y1="0" x2="18" y2="0" />
-          <line x1="-12.7" y1="-12.7" x2="12.7" y2="12.7" />
-          <line x1="12.7" y1="-12.7" x2="-12.7" y2="12.7" />
-        </g>
+      <g transform="translate(0, 44)">
+        <path d={U_MONOLITH_PATH} fill={monolithColor} />
+        <path d={D_MONOLITH_PATH} fill={monolithColor} fillRule="evenodd" clipRule="evenodd" />
       </g>
     </svg>
   );

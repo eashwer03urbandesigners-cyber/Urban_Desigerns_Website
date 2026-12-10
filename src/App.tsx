@@ -8,6 +8,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AboutDualModelSection } from './components/AboutDualModelSection';
 import { AboutSection } from './components/AboutSection';
 import { CaseStudyModal } from './components/CaseStudyModal';
 import { CinematicIntro } from './components/CinematicIntro';
@@ -305,7 +306,7 @@ export default function App() {
             {currentRoute === '/about' && (
               <div>
                 <AboutSection onNavigate={navigateRoute} showAllDetails />
-                <ProcessSection />
+                <AboutDualModelSection onNavigate={navigateRoute} />
                 <FaqSection />
               </div>
             )}
