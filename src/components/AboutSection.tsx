@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import {
   ABOUT_BREAKDOWN,
@@ -13,6 +14,7 @@ import {
   SlitDivider,
   SocialIconButton,
 } from './BrandLogo';
+import { ScrollParallax, STUDIO_SPRING } from './HomeMotionPrimitives';
 
 interface AboutSectionProps {
   onNavigate?: (route: StudioRoute) => void;
@@ -36,6 +38,7 @@ export function AboutSection({ onNavigate, showAllDetails = false }: AboutSectio
     STUDIO_SERVICES.map(() => true),
   );
   const [tappedServiceId, setTappedServiceId] = useState<string | null>(null);
+  const prefersReduced = useReducedMotion();
 
   // Reversible viewport observers for headline, Design/Define/Deliver trio, and per-row Services list
   useEffect(() => {
@@ -172,23 +175,32 @@ export function AboutSection({ onNavigate, showAllDetails = false }: AboutSectio
       id="about"
       className="relative overflow-hidden bg-[var(--neutral)] text-[var(--black)]"
     >
-      {/* Giant "ABOUT" cropped along the edge */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-6 -left-6 font-display font-black uppercase text-[var(--cobalt)]/[0.08] select-none"
-        style={{ fontSize: 'clamp(6rem, 23vw, 20rem)', lineHeight: 0.8 }}
+      {/* Giant "ABOUT" cropped along the edge with scroll parallax */}
+      <ScrollParallax
+        yRange={['-10%', '14%']}
+        className="pointer-events-none absolute -top-6 -left-6 z-0 select-none"
       >
-        ABOUT
-      </div>
+        <div
+          aria-hidden="true"
+          className="font-display font-black uppercase text-[var(--cobalt)]/[0.08]"
+          style={{ fontSize: 'clamp(6rem, 23vw, 20rem)', lineHeight: 0.8 }}
+        >
+          ABOUT
+        </div>
+      </ScrollParallax>
 
       <div className="relative z-10 mx-auto max-w-[1440px] px-6 py-20 sm:px-10 lg:px-14 lg:py-28">
         {/* Split Header & Description */}
         <div className="grid min-w-0 grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-10">
           <div className="min-w-0 lg:col-span-5">
-            <div className="inline-flex -rotate-1 items-center gap-3 border-2 border-[var(--black)] bg-[var(--yellow)] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--black)] shadow-[4px_4px_0_var(--black)]">
+            <motion.div
+              whileHover={prefersReduced ? undefined : { rotate: 0, scale: 1.03 }}
+              transition={STUDIO_SPRING}
+              className="inline-flex -rotate-1 items-center gap-3 border-2 border-[var(--black)] bg-[var(--yellow)] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--black)] shadow-[4px_4px_0_var(--black)]"
+            >
               <LogoAsterisk className="animate-spin-slow h-4 w-4 text-[var(--cobalt)]" strokeWidth={11} />
               <span>Digital Product Studio</span>
-            </div>
+            </motion.div>
 
             <h2
               ref={headlineRef}
@@ -220,9 +232,13 @@ export function AboutSection({ onNavigate, showAllDetails = false }: AboutSectio
               ))}
             </h2>
 
-            <p className="mt-5 inline-block -rotate-2 border-2 border-[var(--black)] bg-[var(--white)] px-4 py-1 font-script text-3xl font-bold text-[var(--cobalt)] shadow-[4px_4px_0_var(--black)]">
+            <motion.p
+              whileHover={prefersReduced ? undefined : { rotate: 0, scale: 1.03 }}
+              transition={STUDIO_SPRING}
+              className="mt-5 inline-block -rotate-2 border-2 border-[var(--black)] bg-[var(--white)] px-4 py-1 font-script text-3xl font-bold text-[var(--cobalt)] shadow-[4px_4px_0_var(--black)]"
+            >
               “{STUDIO_STORY.tagline}”
-            </p>
+            </motion.p>
           </div>
 
           <div className="min-w-0 lg:col-span-7 lg:pt-4">
@@ -314,7 +330,9 @@ export function AboutSection({ onNavigate, showAllDetails = false }: AboutSectio
                   transitionDelay: trioVisible ? cardDelay : '0ms',
                 }}
               >
-                <div
+                <motion.div
+                  whileHover={prefersReduced ? undefined : { y: -4, scale: 1.015 }}
+                  transition={STUDIO_SPRING}
                   className={`h-full p-7 transition-transform hover:!rotate-0 sm:p-8 ${
                     isCobalt
                       ? 'ud-sticker-yellow bg-[var(--cobalt)] text-[var(--white)]'
@@ -364,7 +382,7 @@ export function AboutSection({ onNavigate, showAllDetails = false }: AboutSectio
                   >
                     {item.detail}
                   </p>
-                </div>
+                </motion.div>
               </div>
             );
           })}
@@ -477,6 +495,22 @@ export function AboutSection({ onNavigate, showAllDetails = false }: AboutSectio
                         >
                           {service.headline}
                         </p>
+                        {service.sectors && service.sectors.length > 0 && (
+                          <div className="mt-2.5 flex flex-wrap gap-2">
+                            {service.sectors.map((sector) => (
+                              <span
+                                key={sector.id}
+                                className={`inline-block border-2 border-[var(--black)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.12em] transition-colors ${
+                                  isTapped
+                                    ? 'bg-[var(--yellow)] text-[var(--black)]'
+                                    : 'bg-[var(--neutral)] text-[var(--black)] group-hover:bg-[var(--yellow)]'
+                                }`}
+                              >
+                                {sector.title}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
 

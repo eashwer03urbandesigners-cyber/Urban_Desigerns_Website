@@ -1,8 +1,10 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { useEffect, useRef } from 'react';
 import { STUDIO_SERVICES } from '../data/studioData';
 import { LogoAsterisk, SlitDivider } from './BrandLogo';
+import { STUDIO_SPRING } from './HomeMotionPrimitives';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -15,15 +17,18 @@ export function ScrollKineticBand() {
   const containerRef = useRef<HTMLElement>(null);
   const trackOneRef = useRef<HTMLDivElement>(null);
   const trackTwoRef = useRef<HTMLDivElement>(null);
+  const hoverSpeedRef = useRef(1);
+  const prefersReduced = useReducedMotion();
 
   useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced || !trackOneRef.current || !trackTwoRef.current) return;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion || !trackOneRef.current || !trackTwoRef.current) return;
 
     let offsetOne = 0;
     let offsetTwo = -25;
     let scrollDir = -1;
     let velocityBoost = 0;
+    let currentSpeedFactor = 1;
     let rafId = 0;
 
     const st = ScrollTrigger.create({
@@ -44,7 +49,8 @@ export function ScrollKineticBand() {
 
     const tick = () => {
       velocityBoost *= 0.93;
-      const baseSpeed = 0.065 + velocityBoost * 0.075;
+      currentSpeedFactor += (hoverSpeedRef.current - currentSpeedFactor) * 0.08;
+      const baseSpeed = (0.065 + velocityBoost * 0.075) * currentSpeedFactor;
 
       offsetOne += baseSpeed * scrollDir;
       offsetTwo -= baseSpeed * 0.85 * scrollDir;
@@ -72,7 +78,11 @@ export function ScrollKineticBand() {
     };
   }, []);
 
-  const serviceTitles = STUDIO_SERVICES.map((s) => s.title.toUpperCase());
+  const serviceTitles = STUDIO_SERVICES.flatMap((s) =>
+    s.sectors && s.sectors.length > 0
+      ? [s.title.toUpperCase(), ...s.sectors.map((sec) => sec.title.toUpperCase())]
+      : [s.title.toUpperCase()],
+  );
   const repeatedOne = [...serviceTitles, ...serviceTitles];
   const repeatedTwo = [...serviceTitles.slice().reverse(), ...serviceTitles.slice().reverse()];
 
@@ -87,13 +97,26 @@ export function ScrollKineticBand() {
           <LogoAsterisk className="animate-spin-slow h-4 w-4 text-[var(--cobalt)]" strokeWidth={11} />
           <span>Services in motion</span>
         </span>
-        <span className="border-2 border-[var(--black)] bg-[var(--yellow)] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--black)] shadow-[3px_3px_0_var(--black)]">
+        <motion.span
+          whileHover={prefersReduced ? undefined : { rotate: 1.5, scale: 1.05, y: -2 }}
+          whileTap={prefersReduced ? undefined : { scale: 0.97 }}
+          transition={STUDIO_SPRING}
+          className="inline-block cursor-default border-2 border-[var(--black)] bg-[var(--yellow)] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--black)] shadow-[3px_3px_0_var(--black)]"
+        >
           Design · Code · Brand
-        </span>
+        </motion.span>
       </div>
 
-      {/* Tilted Double Crossing Marquee Strips */}
-      <div className="relative flex min-h-[15rem] flex-col items-center justify-center sm:min-h-[20rem]">
+      {/* Tilted Double Crossing Marquee Strips (slows gently on hover for easy scanning) */}
+      <div
+        onMouseEnter={() => {
+          hoverSpeedRef.current = 0.35;
+        }}
+        onMouseLeave={() => {
+          hoverSpeedRef.current = 1;
+        }}
+        className="relative flex min-h-[15rem] flex-col items-center justify-center sm:min-h-[20rem]"
+      >
         {/* Strip 1: Cobalt tilted -2.5deg */}
         <div
           data-cursor-contrast="cobalt"
@@ -172,6 +195,14 @@ export function StatementSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const wordsWrapRef = useRef<HTMLDivElement>(null);
   const markerRef = useRef<HTMLSpanElement>(null);
+  const prefersReduced = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
+  const watermarkY = useTransform(scrollYProgress, [0, 1], ['-6%', '8%']);
+  const bracketRotate = useTransform(scrollYProgress, [0, 1], [-8, 12]);
 
   useEffect(() => {
     const sectionEl = sectionRef.current;
@@ -245,14 +276,23 @@ export function StatementSection() {
     >
       {/* Sticky full-viewport frame (top clears sticky 2px-bordered navbar; outer section uses overflow-x-clip so sticky never breaks) */}
       <div className="sticky top-[4.75rem] flex h-[calc(100dvh-4.75rem)] flex-col justify-between overflow-hidden sm:top-[5.25rem] sm:h-[calc(100dvh-5.25rem)]">
-        {/* Oversized cropped background display accent */}
-        <div
+        {/* Oversized cropped background display accent with subtle scroll parallax */}
+        <motion.div
           aria-hidden="true"
+          style={prefersReduced ? undefined : { y: watermarkY }}
           className="pointer-events-none absolute -top-8 -right-8 font-display font-black uppercase text-[var(--cobalt)]/[0.06] select-none"
-          style={{ fontSize: 'clamp(8rem, 26vw, 22rem)', lineHeight: 0.8 }}
         >
-          UD
-        </div>
+          <span style={{ fontSize: 'clamp(8rem, 26vw, 22rem)', lineHeight: 0.8 }}>UD</span>
+        </motion.div>
+
+        {/* Floating geometric brand asterisk graphic */}
+        <motion.div
+          aria-hidden="true"
+          style={prefersReduced ? undefined : { rotate: bracketRotate }}
+          className="pointer-events-none absolute right-8 bottom-10 hidden text-[var(--cobalt)]/20 lg:block"
+        >
+          <LogoAsterisk className="h-24 w-24" strokeWidth={7} />
+        </motion.div>
 
         <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-6 py-10 sm:px-10 lg:px-14">
           <div
@@ -296,9 +336,18 @@ export function StatementSection() {
           </div>
 
           <div className="mt-8 flex flex-wrap items-center gap-4 sm:mt-10">
-            <span className="inline-block -rotate-1 border-2 border-[var(--black)] bg-[var(--white)] px-4 py-1.5 font-sans text-xs font-bold uppercase tracking-[0.22em] text-[var(--black)] shadow-[4px_4px_0_var(--black)] sm:text-sm">
+            <motion.span
+              whileHover={
+                prefersReduced
+                  ? undefined
+                  : { rotate: 1.5, y: -3, boxShadow: '7px 7px 0 var(--cobalt)' }
+              }
+              whileTap={prefersReduced ? undefined : { scale: 0.98 }}
+              transition={STUDIO_SPRING}
+              className="inline-block -rotate-1 cursor-default border-2 border-[var(--black)] bg-[var(--white)] px-4 py-1.5 font-sans text-xs font-bold uppercase tracking-[0.22em] text-[var(--black)] shadow-[4px_4px_0_var(--black)] sm:text-sm"
+            >
               UI/UX · Web · Mobile · Brand systems
-            </span>
+            </motion.span>
           </div>
         </div>
 

@@ -1,14 +1,15 @@
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
 import { StudioRoute, TEAM_PRACTICES } from '../data/studioData';
 import {
+  LogoAsterisk,
   MinusGlyph,
-  NotchArrow,
   PillNotchButton,
   PlusGlyph,
   SlitDivider,
   SocialIconButton,
 } from './BrandLogo';
+import { MotionReveal, ScrollParallax, STUDIO_EASE, STUDIO_SPRING } from './HomeMotionPrimitives';
 
 interface TeamSectionProps {
   onNavigate?: (route: StudioRoute) => void;
@@ -17,11 +18,21 @@ interface TeamSectionProps {
 
 export function TeamSection({ onNavigate, compact = false }: TeamSectionProps) {
   const [expandedId, setExpandedId] = useState<string | null>(TEAM_PRACTICES[0]?.id ?? null);
+  const prefersReduced = useReducedMotion();
 
   return (
-    <section id="team" className="bg-[var(--neutral)] text-[var(--black)]">
-      <div className="mx-auto max-w-[1440px] px-6 py-20 sm:px-10 lg:px-14 lg:py-28">
-        <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+    <section id="team" className="relative overflow-hidden bg-[var(--neutral)] text-[var(--black)]">
+      {/* Scroll-scrubbed Architectural Watermark Accent */}
+      <ScrollParallax
+        yRange={['-14%', '16%']}
+        rotateRange={[-12, 24]}
+        className="pointer-events-none absolute top-10 right-8 z-0 hidden opacity-[0.07] lg:block"
+      >
+        <LogoAsterisk className="h-48 w-48 text-[var(--cobalt)]" strokeWidth={10} />
+      </ScrollParallax>
+
+      <div className="relative z-10 mx-auto max-w-[1440px] px-6 py-20 sm:px-10 lg:px-14 lg:py-28">
+        <MotionReveal className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <div className="max-w-3xl">
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--cobalt)]">
               Studio Practices
@@ -49,24 +60,31 @@ export function TeamSection({ onNavigate, compact = false }: TeamSectionProps) {
               Explore practices
             </PillNotchButton>
           )}
-        </div>
+        </MotionReveal>
 
         <div className="mt-14 divide-y-2 divide-[var(--black)]/20 border-y-2 border-[var(--black)]">
-          {TEAM_PRACTICES.map((pod) => {
+          {TEAM_PRACTICES.map((pod, idx) => {
             const isExpanded = expandedId === pod.id;
             return (
-              <div key={pod.id} className="py-6 sm:py-8">
+              <motion.div
+                key={pod.id}
+                initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.16 }}
+                transition={{ duration: 0.42, delay: idx * 0.07, ease: STUDIO_EASE }}
+                className="py-6 sm:py-8"
+              >
                 <button
                   type="button"
                   aria-expanded={isExpanded}
                   onClick={() => setExpandedId(isExpanded ? null : pod.id)}
-                  className="flex w-full cursor-pointer items-center justify-between gap-6 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--cobalt)]"
+                  className="group flex w-full cursor-pointer items-center justify-between gap-6 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--cobalt)]"
                 >
                   <div className="grid w-full grid-cols-1 items-baseline gap-2 md:grid-cols-12 md:gap-8">
                     <span className="font-condensed text-2xl text-[var(--cobalt)] tabular-nums md:col-span-1">
                       {pod.index}
                     </span>
-                    <span className="font-display text-xl font-extrabold uppercase text-[var(--black)] sm:text-2xl md:col-span-6">
+                    <span className="font-display text-xl font-extrabold uppercase text-[var(--black)] transition-transform duration-300 group-hover:translate-x-1 group-hover:text-[var(--cobalt)] sm:text-2xl md:col-span-6">
                       {pod.name}
                     </span>
                     <span className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--black)]/65 md:col-span-5">
@@ -74,16 +92,18 @@ export function TeamSection({ onNavigate, compact = false }: TeamSectionProps) {
                     </span>
                   </div>
 
-                  <span
+                  <motion.span
+                    whileHover={prefersReduced ? undefined : { scale: 1.08 }}
+                    transition={STUDIO_SPRING}
                     className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
                       isExpanded
                         ? 'border-[var(--black)] bg-[var(--cobalt)] text-[var(--yellow)]'
-                        : 'border-[var(--black)] bg-transparent text-[var(--black)]'
+                        : 'border-[var(--black)] bg-transparent text-[var(--black)] group-hover:bg-[var(--yellow)]'
                     }`}
                     aria-hidden="true"
                   >
                     {isExpanded ? <MinusGlyph className="h-4 w-4" /> : <PlusGlyph className="h-4 w-4" />}
-                  </span>
+                  </motion.span>
                 </button>
 
                 <AnimatePresence initial={false}>
@@ -92,7 +112,7 @@ export function TeamSection({ onNavigate, compact = false }: TeamSectionProps) {
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: 'auto' }}
                       exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.25, ease: [0.7, 0, 0.2, 1] }}
+                      transition={{ duration: 0.25, ease: STUDIO_EASE }}
                       className="overflow-hidden"
                     >
                       <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-8">
@@ -129,7 +149,7 @@ export function TeamSection({ onNavigate, compact = false }: TeamSectionProps) {
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </div>
+              </motion.div>
             );
           })}
         </div>

@@ -75,7 +75,6 @@ export function CinematicIntro({ visible, onComplete }: CinematicIntroProps) {
       window.scrollTo(0, 0);
 
       ctx = gsap.context(() => {
-        // 0.0–0.45s: Pure flat HERO_BACKGROUND pause before animating monolith shapes
         gsap.set(uGroupRef.current, { y: 120, opacity: 0 });
         gsap.set(dGroupRef.current, { x: 96, opacity: 0 });
         gsap.set([asteriskTrRef.current, asteriskBlRef.current], {
@@ -95,7 +94,6 @@ export function CinematicIntro({ visible, onComplete }: CinematicIntroProps) {
           },
         });
 
-        // 0.45–1.30s: Yellow U monolith (open slot + round bottom) rises into place
         tl.to(
           uGroupRef.current,
           {
@@ -106,7 +104,6 @@ export function CinematicIntro({ visible, onComplete }: CinematicIntroProps) {
           },
           0.45,
         )
-          // 1.25–2.05s: Yellow D monolith (flat top, fishtail edge, 3.18% slit) slides in cleanly
           .to(
             dGroupRef.current,
             {
@@ -117,7 +114,6 @@ export function CinematicIntro({ visible, onComplete }: CinematicIntroProps) {
             },
             1.25,
           )
-          // 2.05–2.90s: URBAN / DESIGNERS edge labels + plain asterisks + Caveat tagline reveal
           .to(
             urbanTextRef.current,
             {
@@ -159,8 +155,6 @@ export function CinematicIntro({ visible, onComplete }: CinematicIntroProps) {
             },
             2.28,
           )
-          // 2.96–3.78s: Hold complete canonical lockup completely still before FLIP handoff
-          // 3.78–4.48s: Seamless FLIP shared-element transition directly to [data-hero-logo-slot]
           .to(
             [taglineRef.current, skipBtnRef.current],
             {
@@ -251,7 +245,7 @@ export function CinematicIntro({ visible, onComplete }: CinematicIntroProps) {
       {/* Exact Shared Canonical Lockup — identical colours & geometry to Hero [data-hero-logo-slot] */}
       <div
         ref={flipSourceRef}
-        className="relative z-20 aspect-[468/336] w-[84vw] max-w-[660px] will-change-transform sm:w-[68vw] lg:w-[52vw]"
+        className="relative z-20 aspect-[500/348] w-[84vw] max-w-[660px] will-change-transform sm:w-[68vw] lg:w-[52vw]"
       >
         <StudioLogoLockup
           data-testid="intro-lockup"

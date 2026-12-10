@@ -1,7 +1,14 @@
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { STUDIO_SERVICES } from '../data/studioData';
 import { LogoAsterisk, NotchArrow, PillNotchButton, SlitDivider } from './BrandLogo';
+import {
+  InteractiveDisciplineGraphic,
+  MotionReveal,
+  ScrollParallax,
+  STUDIO_EASE,
+  STUDIO_SPRING,
+} from './HomeMotionPrimitives';
 
 interface ServicesSectionProps {
   onSelectService: (formOption: string) => void;
@@ -12,9 +19,7 @@ function InteractiveServiceDemo({ serviceId }: { serviceId: string }) {
   const [viewportMode, setViewportMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [mobileScreen, setMobileScreen] = useState(0);
   const [tokenMode, setTokenMode] = useState<'spacious' | 'compact'>('spacious');
-  const [posterInverse, setPosterInverse] = useState(false);
-  const [socialSlide, setSocialSlide] = useState(0);
-  const [brandScale, setBrandScale] = useState(1);
+  const [handlingSector, setHandlingSector] = useState<'webpage' | 'social'>('webpage');
 
   if (serviceId === 'web-development') {
     return (
@@ -151,93 +156,58 @@ function InteractiveServiceDemo({ serviceId }: { serviceId: string }) {
     );
   }
 
-  if (serviceId === 'poster-graphic-design') {
-    return (
-      <div className="border-y-2 border-[var(--black)] py-5">
-        <div className="flex items-center justify-between pb-4">
-          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--black)]/75">
-            Poster polarity preview
-          </span>
-          <button
-            type="button"
-            onClick={() => setPosterInverse((prev) => !prev)}
-            className="cursor-pointer rounded-full border-2 border-[var(--black)] bg-[var(--white)] px-4 py-1 text-xs font-bold text-[var(--black)] hover:bg-[var(--cobalt)] hover:text-[var(--white)]"
-          >
-            Invert ink
-          </button>
-        </div>
-        <div
-          className={`flex items-center justify-between border-2 border-[var(--black)] p-6 transition-colors ${
-            posterInverse ? 'bg-[var(--yellow)] text-[var(--cobalt)]' : 'bg-[var(--cobalt)] text-[var(--yellow)]'
-          }`}
-        >
-          <div className="font-display text-2xl font-black uppercase leading-none">
-            Design. Define.
-          </div>
-          <LogoAsterisk className="h-9 w-9" strokeWidth={11} />
-        </div>
-      </div>
-    );
-  }
-
-  if (serviceId === 'social-media-management') {
-    const slides = ['01 Launch Frame', '02 Editorial Carousel', '03 Motion Cut'];
-    return (
-      <div className="border-y-2 border-[var(--black)] py-5">
-        <div className="flex items-center justify-between pb-4">
-          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--black)]/75">
-            Campaign cadence stepper
-          </span>
-          <button
-            type="button"
-            onClick={() => setSocialSlide((prev) => (prev + 1) % slides.length)}
-            className="cursor-pointer rounded-full border-2 border-[var(--black)] bg-[var(--cobalt)] px-4 py-1.5 text-xs font-bold text-[var(--yellow)]"
-          >
-            Next frame
-          </button>
-        </div>
-        <div className="grid grid-cols-3 gap-3">
-          {slides.map((s, idx) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => setSocialSlide(idx)}
-              className={`cursor-pointer border-2 p-3 text-left text-xs font-bold transition-colors ${
-                socialSlide === idx
-                  ? 'border-[var(--black)] bg-[var(--yellow)] text-[var(--black)]'
-                  : 'border-[var(--black)]/25 bg-[var(--white)] text-[var(--black)]/70'
-              }`}
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
+  const isWebpage = handlingSector === 'webpage';
   return (
     <div className="border-y-2 border-[var(--black)] py-5">
-      <div className="flex items-center justify-between pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
         <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--black)]/75">
-          Identity scale discipline
+          Page Handling Sectors
         </span>
-        <button
-          type="button"
-          onClick={() => setBrandScale((s) => (s === 1 ? 1.12 : 1))}
-          className="cursor-pointer rounded-full border-2 border-[var(--black)] bg-[var(--cobalt)] px-4 py-1.5 text-xs font-bold text-[var(--yellow)]"
-        >
-          Toggle scale
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setHandlingSector('webpage')}
+            className={`cursor-pointer rounded-full border-2 border-[var(--black)] px-3.5 py-1 text-xs font-bold transition-colors ${
+              isWebpage
+                ? 'bg-[var(--cobalt)] text-[var(--yellow)]'
+                : 'bg-[var(--white)] text-[var(--black)] hover:bg-[var(--yellow)]'
+            }`}
+          >
+            Webpage Handling
+          </button>
+          <button
+            type="button"
+            onClick={() => setHandlingSector('social')}
+            className={`cursor-pointer rounded-full border-2 border-[var(--black)] px-3.5 py-1 text-xs font-bold transition-colors ${
+              !isWebpage
+                ? 'bg-[var(--cobalt)] text-[var(--yellow)]'
+                : 'bg-[var(--white)] text-[var(--black)] hover:bg-[var(--yellow)]'
+            }`}
+          >
+            Social Media Handling
+          </button>
+        </div>
       </div>
-      <div className="flex h-24 items-center justify-center border-2 border-[var(--black)] bg-[var(--black)]">
-        <motion.div
-          animate={{ scale: brandScale }}
-          transition={{ duration: 0.3, ease: [0.7, 0, 0.2, 1] }}
-          className="font-display text-2xl font-black uppercase text-[var(--white)]"
-        >
-          URBAN <span className="text-[var(--yellow)]">DESIGNERS</span>
-        </motion.div>
+
+      <div
+        className={`flex items-center justify-between gap-4 border-2 border-[var(--black)] p-5 transition-colors ${
+          isWebpage ? 'bg-[var(--cobalt)] text-[var(--white)]' : 'bg-[var(--black)] text-[var(--yellow)]'
+        }`}
+      >
+        <div>
+          <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--yellow)]">
+            {isWebpage ? 'Sector 01 · Live Website Operations' : 'Sector 02 · Channel Execution'}
+          </div>
+          <div className="mt-1 font-display text-lg font-black uppercase">
+            {isWebpage ? 'Webpage Handling' : 'Social Media Handling'}
+          </div>
+          <p className="mt-1 text-xs leading-relaxed opacity-90">
+            {isWebpage
+              ? 'Page updates, new landing sections, speed checks, and live content maintenance.'
+              : 'Editorial calendars, visual carousels, launch reels, and daily channel publishing.'}
+          </p>
+        </div>
+        <LogoAsterisk className="h-8 w-8 shrink-0 text-[var(--yellow)]" strokeWidth={11} />
       </div>
     </div>
   );
@@ -256,6 +226,7 @@ export function ServicesSection({
   const tapTimerRef = useRef<number | null>(null);
 
   const activeService = STUDIO_SERVICES[activeIndex] ?? STUDIO_SERVICES[0];
+  const prefersReduced = useReducedMotion();
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -333,9 +304,18 @@ export function ServicesSection({
   };
 
   return (
-    <section id="services" className="bg-[var(--neutral)] text-[var(--black)]">
-      <div className="mx-auto max-w-[1440px] px-6 py-20 sm:px-10 lg:px-14 lg:py-28">
-        <div className="max-w-4xl">
+    <section id="services" className="relative overflow-hidden bg-[var(--neutral)] text-[var(--black)]">
+      {/* Scroll-scrubbed Architectural Watermark Accent */}
+      <ScrollParallax
+        yRange={['-14%', '16%']}
+        rotateRange={[-14, 24]}
+        className="pointer-events-none absolute top-12 right-8 z-0 hidden opacity-[0.07] lg:block"
+      >
+        <LogoAsterisk className="h-52 w-52 text-[var(--cobalt)]" strokeWidth={10} />
+      </ScrollParallax>
+
+      <div className="relative z-10 mx-auto max-w-[1440px] px-6 py-20 sm:px-10 lg:px-14 lg:py-28">
+        <MotionReveal className="max-w-4xl">
           <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--cobalt)]">
             Capabilities &amp; Craft
           </p>
@@ -347,16 +327,16 @@ export function ServicesSection({
             }}
           >
             {compactHeading
-              ? 'Six disciplines executed under one roof.'
-              : 'Design, code, and identity built as one unified system.'}
+              ? 'Four disciplines executed under one roof.'
+              : 'Design, code, and page handling built as one unified system.'}
           </h2>
-        </div>
+        </MotionReveal>
 
         <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-12">
           <div
             role="tablist"
             aria-label="Studio services"
-            className="border-b-2 border-[var(--black)] bg-[var(--white)] shadow-[6px_6px_0_var(--black)] lg:col-span-5"
+            className="self-start border-b-2 border-[var(--black)] bg-[var(--white)] shadow-[6px_6px_0_var(--black)] lg:col-span-5"
           >
             {STUDIO_SERVICES.map((service, idx) => {
               const isSelected = idx === activeIndex;
@@ -444,6 +424,17 @@ export function ServicesSection({
                         >
                           {service.title}
                         </span>
+                        {service.sectors && service.sectors.length > 0 && (
+                          <span
+                            className={`mt-1 block text-[11px] font-bold uppercase tracking-[0.14em] transition-colors ${
+                              isTapped
+                                ? 'text-[var(--yellow)]/90'
+                                : 'text-[var(--cobalt)]/80 group-hover:text-[var(--yellow)]/90 group-focus-visible:text-[var(--yellow)]/90'
+                            }`}
+                          >
+                            {service.sectors.map((sector) => sector.title).join(' · ')}
+                          </span>
+                        )}
                       </span>
                     </div>
 
@@ -477,14 +468,14 @@ export function ServicesSection({
             })}
           </div>
 
-          <div className="lg:col-span-7 lg:border-l-2 lg:border-[var(--cobalt)] lg:pl-12">
+          <MotionReveal delay={0.08} className="lg:col-span-7 lg:border-l-2 lg:border-[var(--cobalt)] lg:pl-12">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeService.id}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.25, ease: [0.7, 0, 0.2, 1] }}
+                transition={{ duration: 0.25, ease: STUDIO_EASE }}
                 className="space-y-6"
               >
                 <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.2em]">
@@ -503,7 +494,46 @@ export function ServicesSection({
 
                 <InteractiveServiceDemo serviceId={activeService.id} />
 
-                <div className="grid grid-cols-1 gap-6 text-sm sm:grid-cols-2">
+                <InteractiveDisciplineGraphic serviceId={activeService.id} />
+
+                {activeService.sectors && activeService.sectors.length > 0 && (
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {activeService.sectors.map((sector, sIdx) => (
+                      <motion.div
+                        key={sector.id}
+                        whileHover={prefersReduced ? undefined : { y: -3 }}
+                        transition={STUDIO_SPRING}
+                        className="flex flex-col justify-between border-2 border-[var(--black)] bg-[var(--white)] p-4 shadow-[4px_4px_0_var(--black)] transition-shadow hover:shadow-[6px_6px_0_var(--cobalt)]"
+                      >
+                        <div>
+                          <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--cobalt)]">
+                            Sector 0{sIdx + 1}
+                          </div>
+                          <h4 className="mt-1 font-display text-base font-extrabold uppercase text-[var(--black)]">
+                            {sector.title}
+                          </h4>
+                          <p className="mt-2 text-xs leading-relaxed text-[var(--black)]/80">
+                            {sector.detail}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => onSelectService(sector.formOption)}
+                          className="mt-3 self-start cursor-pointer text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--cobalt)] underline decoration-2 underline-offset-4 hover:text-[var(--black)]"
+                        >
+                          Scope {sector.title} →
+                        </button>
+                      </motion.div>
+                    ))}
+                  </div>
+                )}
+
+                <motion.div
+                  initial={prefersReduced ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: 0.08, ease: STUDIO_EASE }}
+                  className="grid grid-cols-1 gap-6 text-sm sm:grid-cols-2"
+                >
                   <div>
                     <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--cobalt)]">
                       Deliverables
@@ -520,7 +550,7 @@ export function ServicesSection({
                       {activeService.stack.join(' · ')}
                     </p>
                   </div>
-                </div>
+                </motion.div>
 
                 <div className="pt-2">
                   <PillNotchButton
@@ -534,7 +564,7 @@ export function ServicesSection({
                 </div>
               </motion.div>
             </AnimatePresence>
-          </div>
+          </MotionReveal>
         </div>
       </div>
       <SlitDivider variant="cobalt" />

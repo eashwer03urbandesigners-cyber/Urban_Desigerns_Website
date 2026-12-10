@@ -1,23 +1,56 @@
+import { motion, useReducedMotion } from 'motion/react';
 import { useId, useState } from 'react';
 import { STUDIO_FAQS } from '../data/studioData';
-import { SlitDivider } from './BrandLogo';
+import { LogoAsterisk, SlitDivider } from './BrandLogo';
+import { MotionReveal, ScrollParallax, STUDIO_EASE, STUDIO_SPRING } from './HomeMotionPrimitives';
 
-export function FaqSection() {
+interface FaqSectionProps {
+  tone?: 'yellow' | 'neutral';
+}
+
+export function FaqSection({ tone = 'yellow' }: FaqSectionProps) {
   const [openId, setOpenId] = useState<string | null>(STUDIO_FAQS[0]?.id ?? null);
   const baseId = useId();
+  const isNeutral = tone === 'neutral';
+  const prefersReduced = useReducedMotion();
 
   return (
-    <section id="faq" className="bg-[var(--yellow)] text-[#101010]">
-      <div className="mx-auto max-w-[1440px] px-5 py-20 sm:px-10 lg:px-14 lg:py-28">
+    <section
+      id="faq"
+      className={`relative overflow-hidden text-[#101010] ${
+        isNeutral ? 'bg-[var(--neutral)]' : 'bg-[var(--yellow)]'
+      }`}
+    >
+      {/* Scroll-scrubbed Architectural Watermark Accent */}
+      <ScrollParallax
+        yRange={['-14%', '18%']}
+        rotateRange={[-12, 26]}
+        className="pointer-events-none absolute -bottom-10 -left-10 z-0 hidden opacity-[0.07] lg:block"
+      >
+        <LogoAsterisk
+          className={`h-52 w-52 ${isNeutral ? 'text-[var(--cobalt)]' : 'text-[var(--black)]'}`}
+          strokeWidth={10}
+        />
+      </ScrollParallax>
+
+      <div className="relative z-10 mx-auto max-w-[1440px] px-5 py-20 sm:px-10 lg:px-14 lg:py-28">
         <div
           className="grid grid-cols-1 items-start min-[900px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
           style={{ gap: 'clamp(2rem, 4vw, 4rem)' }}
         >
           {/* Left Column: Heading lives strictly in its own column and never sits under the FAQ card */}
-          <div className="min-w-0">
-            <p className="inline-block -rotate-1 border-2 border-[#101010] bg-[var(--white)] px-4 py-1.5 text-[0.8125rem] font-bold uppercase tracking-[0.16em] text-[var(--cobalt)] shadow-[4px_4px_0_#101010]">
+          <MotionReveal className="min-w-0">
+            <motion.p
+              whileHover={prefersReduced ? undefined : { rotate: 0, scale: 1.03 }}
+              transition={STUDIO_SPRING}
+              className={`inline-block -rotate-1 border-2 border-[#101010] px-4 py-1.5 text-[0.8125rem] font-bold uppercase tracking-[0.16em] shadow-[4px_4px_0_#101010] ${
+                isNeutral
+                  ? 'bg-[var(--yellow)] text-[#101010]'
+                  : 'bg-[var(--white)] text-[var(--cobalt)]'
+              }`}
+            >
               Questions &amp; clarity
-            </p>
+            </motion.p>
             <h2
               className="mt-6 font-display font-black text-[#101010]"
               style={{
@@ -39,10 +72,10 @@ export function FaqSection() {
               Clear answers on design and source code ownership, direct previews, and ongoing
               support.
             </p>
-          </div>
+          </MotionReveal>
 
           {/* Right Column: High-contrast White FAQ Card */}
-          <div className="min-w-0">
+          <MotionReveal delay={0.08} className="min-w-0">
             <div className="divide-y-2 divide-[#101010]/15 border-2 border-[#101010] bg-[var(--white)] px-5 shadow-[8px_8px_0_var(--cobalt)] sm:px-8">
               {STUDIO_FAQS.map((faq, idx) => {
                 const isOpen = openId === faq.id;
@@ -50,7 +83,14 @@ export function FaqSection() {
                 const panelId = `${baseId}-panel-${faq.id}`;
 
                 return (
-                  <div key={faq.id} className="min-w-0">
+                  <motion.div
+                    key={faq.id}
+                    initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.12 }}
+                    transition={{ duration: 0.38, delay: idx * 0.06, ease: STUDIO_EASE }}
+                    className="min-w-0"
+                  >
                     <button
                       id={triggerId}
                       type="button"
@@ -64,7 +104,7 @@ export function FaqSection() {
                           0{idx + 1}
                         </span>
                         <span
-                          className="min-w-0 font-display font-bold text-[#101010] transition-colors group-hover:text-[var(--cobalt)]"
+                          className="min-w-0 font-display font-bold text-[#101010] transition-all duration-300 group-hover:translate-x-1 group-hover:text-[var(--cobalt)]"
                           style={{
                             fontSize: 'clamp(1.25rem, 2vw, 1.5rem)',
                             lineHeight: 1.25,
@@ -123,14 +163,14 @@ export function FaqSection() {
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>
-          </div>
+          </MotionReveal>
         </div>
       </div>
-      <SlitDivider variant="black" />
+      <SlitDivider variant={isNeutral ? 'yellow' : 'black'} />
     </section>
   );
 }

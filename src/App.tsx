@@ -16,6 +16,7 @@ import { CustomCursor } from './components/CustomCursor';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
+import { HomeShowcaseSection } from './components/HomeShowcaseSection';
 import { ScrollKineticBand, StatementSection } from './components/KineticText';
 import { Navbar } from './components/Navbar';
 import { PageWipeCurtain } from './components/PageWipeCurtain';
@@ -224,7 +225,7 @@ export default function App() {
           : item.category === 'UI/UX Design'
             ? 'UI/UX Design'
             : item.category === 'Digital Branding'
-              ? 'Digital Branding'
+              ? 'Page Handling'
               : 'Website Development';
 
       setPreselectedService(mappedService);
@@ -266,7 +267,7 @@ export default function App() {
             transition={{ duration: 0.24, ease: [0.7, 0, 0.2, 1] }}
             onAnimationComplete={() => ScrollTrigger.refresh()}
           >
-            {/* Home Poster Rhythm: Hero (Cobalt) -> Statement (Neutral) -> Tilted Double Marquee (Neutral) -> Work (Black/Cobalt) -> About (Neutral) -> Contact (Black) -> Footer (Cobalt) */}
+            {/* Home Poster Rhythm: Hero (Cobalt) -> Statement (Neutral) -> Tilted Double Marquee (Neutral) -> HomeShowcase (Black/White/Yellow) -> Footer (Cobalt) */}
             {currentRoute === '/' && (
               <>
                 <HeroSection
@@ -277,18 +278,9 @@ export default function App() {
                 />
                 <StatementSection />
                 <ScrollKineticBand />
-                <WorkSection
-                  onSelectWorkItem={setSelectedWork}
-                  onCommissionDirection={handleStartSimilar}
-                  showAllFilters={false}
-                  onViewAllClick={() => navigateRoute('/work')}
-                />
-                <AboutSection onNavigate={navigateRoute} showAllDetails={false} />
-                <ContactSection
-                  preselectedService={preselectedService}
-                  preselectedBrief={preselectedBrief}
-                  variant="section"
-                  onOpenContactPage={() => navigateRoute('/contact')}
+                <HomeShowcaseSection
+                  onNavigate={navigateRoute}
+                  onSelectService={handleSelectService}
                 />
               </>
             )}
@@ -305,6 +297,7 @@ export default function App() {
                   preselectedBrief={preselectedBrief}
                   variant="section"
                   onOpenContactPage={() => navigateRoute('/contact')}
+                  showFormGrid={false}
                 />
               </div>
             )}
@@ -314,26 +307,12 @@ export default function App() {
                 <AboutSection onNavigate={navigateRoute} showAllDetails />
                 <ProcessSection />
                 <FaqSection />
-                <ContactSection
-                  preselectedService={preselectedService}
-                  preselectedBrief={preselectedBrief}
-                  variant="section"
-                  onOpenContactPage={() => navigateRoute('/contact')}
-                />
               </div>
             )}
 
             {currentRoute === '/services' && (
               <div>
                 <ServicesSection onSelectService={handleSelectService} />
-                <ProcessSection />
-                <FaqSection />
-                <ContactSection
-                  preselectedService={preselectedService}
-                  preselectedBrief={preselectedBrief}
-                  variant="section"
-                  onOpenContactPage={() => navigateRoute('/contact')}
-                />
               </div>
             )}
 
@@ -372,7 +351,7 @@ export default function App() {
                   preselectedBrief={preselectedBrief}
                   variant="page"
                 />
-                <FaqSection />
+                <FaqSection tone="neutral" />
               </div>
             )}
           </motion.main>

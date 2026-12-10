@@ -1,12 +1,18 @@
+import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { STUDIO_WORK, StudioWorkItem } from '../data/studioData';
 import {
-  BrandMarkCompact,
   LogoAsterisk,
   NotchArrow,
   PillNotchButton,
   SlitDivider,
 } from './BrandLogo';
+import {
+  MotionReveal,
+  ScrollParallax,
+  STUDIO_EASE,
+  STUDIO_SPRING,
+} from './HomeMotionPrimitives';
 
 interface WorkSectionProps {
   onSelectWorkItem: (item: StudioWorkItem) => void;
@@ -341,10 +347,12 @@ function WorkIndexDirectory({
     };
   }, []);
 
+  const prefersReduced = useReducedMotion();
+
   return (
     <div className="relative bg-[var(--black)] py-20 text-[var(--white)] sm:py-28">
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+        <MotionReveal className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--yellow)]">
               Client Index
@@ -356,15 +364,20 @@ function WorkIndexDirectory({
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--neutral)]/75">
             Select a project to inspect scope
           </p>
-        </div>
+        </MotionReveal>
 
         <div className="divide-y-2 divide-[var(--neutral)]/20 border-y-2 border-[var(--yellow)]">
-          {items.map((item) => {
+          {items.map((item, idx) => {
             const isHovered = hoveredItem?.id === item.id;
             return (
-              <button
+              <motion.button
                 key={item.id}
                 type="button"
+                initial={prefersReduced ? false : { opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.18 }}
+                transition={{ duration: 0.42, delay: idx * 0.08, ease: STUDIO_EASE }}
+                whileTap={prefersReduced ? undefined : { scale: 0.992 }}
                 onMouseEnter={() => setHoveredItem(item)}
                 onMouseLeave={() => setHoveredItem(null)}
                 onFocus={() => setHoveredItem(item)}
@@ -391,16 +404,16 @@ function WorkIndexDirectory({
                     {item.discipline}
                   </span>
                   <span
-                    className={`inline-flex h-10 w-10 items-center justify-center rounded-full border-2 transition-colors ${
+                    className={`inline-flex h-10 w-10 items-center justify-center rounded-full border-2 transition-all duration-300 ${
                       isHovered
-                        ? 'border-[var(--yellow)] bg-[var(--yellow)] text-[var(--black)]'
+                        ? 'scale-110 border-[var(--yellow)] bg-[var(--yellow)] text-[var(--black)]'
                         : 'border-[var(--neutral)]/40 text-[var(--white)]'
                     }`}
                   >
                     <NotchArrow className="h-4 w-4" />
                   </span>
                 </div>
-              </button>
+              </motion.button>
             );
           })}
         </div>
@@ -597,305 +610,154 @@ function HomeWorkTeaser({
 }
 
 /**
- * Scene 01 (Full-Screen Poster): 1 by 2 Studio
- * Black (#101010) + Neutral (#F5F2EA) contact-sheet / viewfinder composition,
- * giant "01", oversized title overlapping frames, corner crop marks, clean numbered list.
+ * Unified, symmetric project card rendered side-by-side in the /work Exhibition grid
+ * so index headers, summaries, SVG illustrations, workflow steps, feature grids, and CTAs align across columns.
  */
-function EditorialProjectSpread({
+function AlignedProjectCard({
   item,
+  index = 0,
   onSelectWorkItem,
   onCommissionDirection,
 }: {
   item: StudioWorkItem;
+  index?: number;
   onSelectWorkItem: (item: StudioWorkItem) => void;
   onCommissionDirection?: (item: StudioWorkItem) => void;
 }) {
-  return (
-    <article className="relative overflow-hidden bg-[var(--black)] text-[var(--neutral)]">
-      {/* Giant cropped "01" background numeral */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-10 -left-4 font-condensed text-[clamp(11rem,28vw,24rem)] leading-[0.78] text-[var(--neutral)]/[0.08] select-none"
-      >
-        {item.index}
-      </div>
+  const isEnterprise = item.worldTheme === 'enterprise';
+  const prefersReduced = useReducedMotion();
 
-      <div className="relative z-10 mx-auto flex min-h-[88dvh] max-w-[1440px] flex-col justify-between px-6 py-20 sm:px-10 lg:px-14 lg:py-28">
-        {/* Viewfinder Header Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-[var(--neutral)]/30 pb-6">
-          <div className="flex items-center gap-3">
-            <span className="border-2 border-[var(--yellow)] bg-[var(--yellow)] px-3 py-1 font-condensed text-lg text-[var(--black)]">
-              {item.index}
-            </span>
-            <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--yellow)]">
-              {item.lotLabel} · Contact Sheet Scene
-            </span>
-          </div>
-          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--neutral)]/80">
-            {item.discipline}
+  return (
+    <motion.article
+      data-cursor-contrast={isEnterprise ? 'cobalt' : undefined}
+      initial={prefersReduced ? false : { opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.48, delay: index * 0.1, ease: STUDIO_EASE }}
+      whileHover={prefersReduced ? undefined : { y: -4 }}
+      className={`group/card flex h-full flex-col border-2 border-[var(--black)] p-6 transition-shadow duration-300 sm:p-8 ${
+        isEnterprise
+          ? 'bg-[var(--cobalt)] text-[var(--white)] shadow-[8px_8px_0_var(--black)] hover:shadow-[11px_11px_0_var(--black)]'
+          : 'bg-[var(--black)] text-[var(--white)] shadow-[8px_8px_0_var(--cobalt)] hover:shadow-[11px_11px_0_var(--cobalt)]'
+      }`}
+    >
+      {/* Top Meta Bar */}
+      <div className="flex items-center justify-between gap-3 border-b-2 border-[var(--white)]/25 pb-4">
+        <div className="flex items-center gap-3">
+          <span className="inline-flex h-9 min-w-9 shrink-0 items-center justify-center border-2 border-[var(--black)] bg-[var(--yellow)] px-2.5 font-condensed text-xl leading-none text-[var(--black)] tabular-nums transition-transform duration-300 group-hover/card:scale-105">
+            {item.index}
+          </span>
+          <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--yellow)]">
+            {item.year}
           </span>
         </div>
 
-        {/* Contact-Sheet Overlapping Composition */}
-        <div className="relative my-10">
-          {/* Oversized Overlapping Title */}
-          <div className="relative z-20 -mb-4 lg:-mb-8">
-            <h2
-              className="inline-block border-2 border-[var(--black)] bg-[var(--neutral)] px-4 py-2 font-display font-black uppercase text-[var(--black)] shadow-[6px_6px_0_var(--cobalt)] sm:px-7 sm:py-4"
-              style={{
-                fontSize: 'clamp(2.2rem, 6.2vw, 5.4rem)',
-                lineHeight: 0.92,
-              }}
-            >
-              {item.title}
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
-            {/* Big Film-Frame Graphic with Crop Marks */}
-            <div className="relative pt-6 lg:col-span-7 lg:pt-10">
-              <ProjectGraphicIllustration item={item} variant="contact-sheet" />
-
-              {/* Secondary film strip metadata row */}
-              <div className="mt-5 grid grid-cols-3 gap-3 border-2 border-[var(--neutral)]/40 bg-[var(--black)] p-4 text-[10px] font-bold uppercase tracking-[0.18em]">
-                <div>
-                  <span className="block text-[var(--yellow)]">Format</span>
-                  <span className="mt-1 block">Full-Frame Web</span>
-                </div>
-                <div>
-                  <span className="block text-[var(--yellow)]">Surface</span>
-                  <span className="mt-1 block">Black / Neutral</span>
-                </div>
-                <div>
-                  <span className="block text-[var(--yellow)]">Focus</span>
-                  <span className="mt-1 block">Booking &amp; Gallery</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Offset Contact-Sheet Spec Plaque on Neutral Paper */}
-            <div className="relative border-2 border-[var(--neutral)] bg-[var(--neutral)] p-7 text-[var(--black)] shadow-[8px_8px_0_var(--yellow)] sm:p-9 lg:col-span-5 lg:mt-10">
-              <div className="flex items-center justify-between border-b-2 border-[var(--black)] pb-4 text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--cobalt)]">
-                <span>Editorial Composition</span>
-                <LogoAsterisk className="animate-spin-slow h-5 w-5 text-[var(--black)]" strokeWidth={11} />
-              </div>
-
-              <p className="mt-5 text-base font-medium leading-relaxed text-[var(--black)]">
-                {item.summary}
-              </p>
-
-              {/* Clean Numbered Feature List (NO "Scope" status badges) */}
-              {item.features && item.features.length > 0 && (
-                <ol className="mt-6 divide-y-2 divide-[var(--black)]/20 border-y-2 border-[var(--black)]">
-                  {item.features.map((feat, idx) => (
-                    <li
-                      key={feat}
-                      className="flex items-baseline gap-4 py-3.5 text-sm font-bold"
-                    >
-                      <span className="font-condensed text-xl text-[var(--cobalt)] tabular-nums">
-                        0{idx + 1}
-                      </span>
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ol>
-              )}
-
-              <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--black)]/70">
-                Features reflect project scope.
-              </p>
-
-              <div className="mt-7 flex flex-wrap items-center gap-4">
-                <PillNotchButton
-                  type="button"
-                  variant="cobalt"
-                  onClick={() => onSelectWorkItem(item)}
-                  data-cursor="view"
-                >
-                  Open overview
-                </PillNotchButton>
-                {onCommissionDirection && (
-                  <button
-                    type="button"
-                    onClick={() => onCommissionDirection(item)}
-                    className="cursor-pointer py-2 text-xs font-bold uppercase tracking-[0.16em] text-[var(--black)] underline decoration-[var(--cobalt)] decoration-2 underline-offset-8 hover:text-[var(--cobalt)]"
-                  >
-                    Build something similar →
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
+        <span
+          className={`shrink-0 border-2 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] whitespace-nowrap ${
+            isEnterprise
+              ? 'border-[var(--yellow)] bg-[var(--black)] text-[var(--yellow)]'
+              : 'border-[var(--yellow)] bg-[var(--neutral)] text-[var(--black)]'
+          }`}
+        >
+          {item.lotLabel}
+        </span>
       </div>
-      <SlitDivider variant="yellow" />
-    </article>
-  );
-}
 
-/**
- * Scene 02 (Full-Screen Poster): TN 29 Exports & Services
- * Cobalt (#1645FF) bold structured composition, huge "02",
- * large connected rounded pills for Attendance -> Approval -> Tasks,
- * crisp geometric phone frames labeled "Illustration", clean numbered features.
- */
-function EnterpriseProjectSpread({
-  item,
-  onSelectWorkItem,
-  onCommissionDirection,
-}: {
-  item: StudioWorkItem;
-  onSelectWorkItem: (item: StudioWorkItem) => void;
-  onCommissionDirection?: (item: StudioWorkItem) => void;
-}) {
-  return (
-    <article
-      data-cursor-contrast="cobalt"
-      className="relative overflow-hidden bg-[var(--cobalt)] text-[var(--white)]"
-    >
-      {/* Huge cropped "02" numeral */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-8 -right-4 font-condensed text-[clamp(11rem,28vw,24rem)] leading-[0.78] text-[var(--yellow)]/20 select-none"
+      {/* Discipline Eyebrow, Title & Summary (uniform minimum height on desktop so illustrations align horizontally) */}
+      <div className="mt-6 flex flex-col justify-start lg:min-h-[12rem]">
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--yellow)]">
+          {item.discipline}
+        </p>
+        <h2 className="mt-2 font-display text-2xl font-black uppercase leading-tight text-[var(--white)] sm:text-3xl">
+          {item.title}
+        </h2>
+        <p className="mt-3 text-sm leading-relaxed text-[var(--white)]/90 sm:text-base">
+          {item.summary}
+        </p>
+      </div>
+
+      {/* SVG Brand Graphic Illustration (matching 520x300 aspect ratio) */}
+      <motion.div
+        className="mt-6"
+        whileHover={prefersReduced ? undefined : { scale: 1.015 }}
+        transition={STUDIO_SPRING}
       >
-        {item.index}
-      </div>
+        <ProjectGraphicIllustration
+          item={item}
+          variant={isEnterprise ? 'phone-trio' : 'contact-sheet'}
+          compact
+        />
+      </motion.div>
 
-      <div className="relative z-10 mx-auto flex min-h-[88dvh] max-w-[1440px] flex-col justify-between px-6 py-20 sm:px-10 lg:px-14 lg:py-28">
-        {/* Structured Cobalt Header */}
-        <div className="grid grid-cols-1 gap-6 border-b-2 border-[var(--yellow)] pb-8 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-8">
-            <div className="inline-block -rotate-1 border-2 border-[var(--black)] bg-[var(--yellow)] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--black)] shadow-[4px_4px_0_var(--black)]">
-              Project {item.index} · Android &amp; iOS Operations
-            </div>
-            <h2
-              className="mt-5 font-display font-black uppercase text-[var(--white)]"
-              style={{
-                fontSize: 'clamp(2.3rem, 5.8vw, 5.1rem)',
-                lineHeight: 0.94,
-              }}
+      {/* Symmetric 3-Step Workflow Strip */}
+      {item.workflowSteps && item.workflowSteps.length > 0 && (
+        <div className="mt-6 grid grid-cols-3 gap-2.5">
+          {item.workflowSteps.map((step, idx) => (
+            <motion.div
+              key={step}
+              whileHover={prefersReduced ? undefined : { y: -3, scale: 1.02 }}
+              transition={STUDIO_SPRING}
+              className="group/step flex items-center justify-between border-2 border-[var(--black)] bg-[var(--yellow)] px-3 py-2.5 text-[var(--black)]"
             >
-              {item.title}
-            </h2>
-          </div>
-          <div className="lg:col-span-4 lg:text-right">
-            <span className="inline-block border-2 border-[var(--black)] bg-[var(--black)] px-4 py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--yellow)] shadow-[4px_4px_0_var(--yellow)]">
-              {item.discipline}
-            </span>
-          </div>
-        </div>
-
-        {/* Large Connected Rounded Pills: Attendance -> Approval -> Tasks */}
-        {item.workflowSteps && item.workflowSteps.length > 0 && (
-          <div className="mt-10 border-2 border-[var(--black)] bg-[var(--white)] p-6 text-[var(--black)] shadow-[8px_8px_0_var(--black)] sm:p-8">
-            <div className="mb-5 flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--cobalt)]">
-              <span>Connected Workforce Flow</span>
-              <LogoAsterisk className="h-4 w-4 text-[var(--black)]" strokeWidth={12} />
-            </div>
-
-            <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
-              {item.workflowSteps.map((step, idx) => (
-                <div key={step} className="flex flex-1 items-center gap-3 sm:gap-4">
-                  <div
-                    className={`flex flex-1 items-center justify-between rounded-full border-2 border-[var(--black)] px-6 py-4 shadow-[5px_5px_0_var(--black)] ${
-                      idx === 0
-                        ? 'bg-[var(--yellow)] text-[var(--black)]'
-                        : idx === 1
-                          ? 'bg-[var(--cobalt)] text-[var(--white)]'
-                          : 'bg-[var(--black)] text-[var(--yellow)]'
-                    }`}
-                  >
-                    <div>
-                      <span className="block font-condensed text-sm opacity-75">0{idx + 1}</span>
-                      <span className="font-display text-base font-black uppercase sm:text-xl">
-                        {step}
-                      </span>
-                    </div>
-                    <LogoAsterisk className="h-5 w-5" strokeWidth={11} />
-                  </div>
-
-                  {idx < item.workflowSteps!.length - 1 && (
-                    <span
-                      aria-hidden="true"
-                      className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[var(--black)] bg-[var(--neutral)] text-[var(--black)] sm:inline-flex"
-                    >
-                      <NotchArrow className="h-4 w-4" />
-                    </span>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Dual Phone-Frame Illustration + Structured Numbered Feature List */}
-        <div className="mt-10 grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-6">
-            <ProjectGraphicIllustration item={item} variant="phone-trio" />
-          </div>
-
-          <div className="border-2 border-[var(--black)] bg-[var(--neutral)] p-7 text-[var(--black)] shadow-[8px_8px_0_var(--yellow)] sm:p-9 lg:col-span-6">
-            <div className="flex items-center justify-between border-b-2 border-[var(--black)] pb-4 text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--cobalt)]">
-              <span>System Overview</span>
-              <BrandMarkCompact
-                monolithColor="var(--cobalt)"
-                slitColor="var(--neutral)"
-                asteriskColor="var(--cobalt)"
-                className="h-5 w-auto"
+              <div className="min-w-0">
+                <span className="block font-condensed text-xs leading-none opacity-75">
+                  0{idx + 1}
+                </span>
+                <span className="mt-0.5 block truncate font-display text-xs font-black uppercase sm:text-sm">
+                  {step}
+                </span>
+              </div>
+              <LogoAsterisk
+                className="h-3.5 w-3.5 shrink-0 text-[var(--black)] transition-transform duration-300 group-hover/step:rotate-90"
+                strokeWidth={12}
               />
-            </div>
-
-            <p className="mt-5 text-base font-medium leading-relaxed text-[var(--black)]">
-              {item.summary}
-            </p>
-
-            {/* Clean Numbered Feature List (NO "Scope" status badges) */}
-            {item.features && item.features.length > 0 && (
-              <ol className="mt-6 grid grid-cols-1 gap-3 border-t-2 border-[var(--black)] pt-6 sm:grid-cols-2">
-                {item.features.map((feat, idx) => (
-                  <li
-                    key={feat}
-                    className="flex items-baseline gap-3 border-2 border-[var(--black)] bg-[var(--white)] p-3.5 shadow-[3px_3px_0_var(--black)]"
-                  >
-                    <span className="font-condensed text-lg text-[var(--cobalt)] tabular-nums">
-                      0{idx + 1}
-                    </span>
-                    <span className="text-xs font-bold leading-snug text-[var(--black)]">
-                      {feat}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            )}
-
-            <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--black)]/70">
-              Features reflect project scope.
-            </p>
-
-            <div className="mt-7 flex flex-wrap items-center gap-4">
-              <PillNotchButton
-                type="button"
-                variant="cobalt"
-                onClick={() => onSelectWorkItem(item)}
-                data-cursor="view"
-              >
-                Open overview
-              </PillNotchButton>
-              {onCommissionDirection && (
-                <button
-                  type="button"
-                  onClick={() => onCommissionDirection(item)}
-                  className="cursor-pointer py-2 text-xs font-bold uppercase tracking-[0.16em] text-[var(--black)] underline decoration-[var(--cobalt)] decoration-2 underline-offset-8 hover:text-[var(--cobalt)]"
-                >
-                  Build something similar →
-                </button>
-              )}
-            </div>
-          </div>
+            </motion.div>
+          ))}
         </div>
+      )}
+
+      {/* Scope Features 2-Column Sub-Grid */}
+      {item.features && item.features.length > 0 && (
+        <ol className="mt-6 grid flex-1 grid-cols-1 content-start gap-2.5 sm:grid-cols-2">
+          {item.features.map((feat, idx) => (
+            <motion.li
+              key={feat}
+              whileHover={prefersReduced ? undefined : { x: 3 }}
+              transition={STUDIO_SPRING}
+              className="flex items-baseline gap-2.5 border-2 border-[var(--black)] bg-[var(--neutral)] px-3.5 py-2.5 text-[var(--black)]"
+            >
+              <span className="font-condensed text-base leading-none text-[var(--cobalt)] tabular-nums">
+                0{idx + 1}
+              </span>
+              <span className="text-xs font-bold leading-snug">{feat}</span>
+            </motion.li>
+          ))}
+        </ol>
+      )}
+
+      {/* Bottom Action Bar pinned flush across both cards */}
+      <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t-2 border-[var(--white)]/25 pt-5">
+        <PillNotchButton
+          type="button"
+          variant="yellow"
+          onClick={() => onSelectWorkItem(item)}
+          data-cursor="view"
+        >
+          Open overview
+        </PillNotchButton>
+        {onCommissionDirection && (
+          <motion.button
+            type="button"
+            whileHover={prefersReduced ? undefined : { x: 3 }}
+            transition={STUDIO_SPRING}
+            onClick={() => onCommissionDirection(item)}
+            className="cursor-pointer whitespace-nowrap py-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--yellow)] underline decoration-2 underline-offset-4 hover:text-[var(--white)]"
+          >
+            Build something similar →
+          </motion.button>
+        )}
       </div>
-      <SlitDivider variant="neutral" />
-    </article>
+    </motion.article>
   );
 }
 
@@ -917,6 +779,8 @@ export function WorkSection({
     return visibleItems.filter((item) => item.category === selectedCategory);
   }, [selectedCategory, visibleItems]);
 
+  const prefersReduced = useReducedMotion();
+
   if (!showAllFilters) {
     return (
       <HomeWorkTeaser
@@ -929,13 +793,26 @@ export function WorkSection({
 
   return (
     <section id="work" className="relative overflow-hidden bg-[var(--neutral)] text-[var(--black)]">
+      {/* Scroll-scrubbed Architectural Watermark Accent */}
+      <ScrollParallax
+        yRange={['-10%', '18%']}
+        rotateRange={[-12, 26]}
+        className="pointer-events-none absolute top-10 right-6 z-0 hidden opacity-[0.08] lg:block"
+      >
+        <LogoAsterisk className="h-52 w-52 text-[var(--cobalt)]" strokeWidth={10} />
+      </ScrollParallax>
+
       {/* Work Poster Header */}
-      <div className="mx-auto max-w-[1440px] px-6 pt-16 pb-12 sm:px-10 lg:px-14 lg:pt-24 lg:pb-16">
-        <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+      <div className="relative z-10 mx-auto max-w-[1440px] px-6 pt-16 pb-12 sm:px-10 lg:px-14 lg:pt-24 lg:pb-16">
+        <MotionReveal className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <div>
-            <span className="inline-block -rotate-1 border-2 border-[var(--black)] bg-[var(--yellow)] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--black)] shadow-[4px_4px_0_var(--black)]">
+            <motion.span
+              whileHover={prefersReduced ? undefined : { rotate: 0, scale: 1.03 }}
+              transition={STUDIO_SPRING}
+              className="inline-block -rotate-1 border-2 border-[var(--black)] bg-[var(--yellow)] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--black)] shadow-[4px_4px_0_var(--black)]"
+            >
               Client Portfolio · Digital Products
-            </span>
+            </motion.span>
             <h1
               className="mt-5 font-display font-black uppercase text-[var(--black)]"
               style={{
@@ -948,8 +825,9 @@ export function WorkSection({
           </div>
 
           <div className="flex items-center gap-2 self-start rounded-full border-2 border-[var(--black)] bg-[var(--white)] p-1 shadow-[4px_4px_0_var(--black)]">
-            <button
+            <motion.button
               type="button"
+              whileTap={prefersReduced ? undefined : { scale: 0.96 }}
               onClick={() => setViewMode('exhibition')}
               className={`cursor-pointer rounded-full px-5 py-2 text-xs font-bold uppercase tracking-[0.14em] transition-colors ${
                 viewMode === 'exhibition'
@@ -958,9 +836,10 @@ export function WorkSection({
               }`}
             >
               Exhibition
-            </button>
-            <button
+            </motion.button>
+            <motion.button
               type="button"
+              whileTap={prefersReduced ? undefined : { scale: 0.96 }}
               onClick={() => setViewMode('index')}
               className={`cursor-pointer rounded-full px-5 py-2 text-xs font-bold uppercase tracking-[0.14em] transition-colors ${
                 viewMode === 'index'
@@ -969,36 +848,41 @@ export function WorkSection({
               }`}
             >
               Index List
-            </button>
+            </motion.button>
           </div>
-        </div>
+        </MotionReveal>
 
         {/* Filter Pills */}
-        <div
-          role="tablist"
-          aria-label="Filter projects by discipline"
-          className="mt-10 flex flex-wrap gap-3 border-t-2 border-[var(--black)] pt-6"
-        >
-          {CATEGORIES.map((category) => {
-            const isSelected = selectedCategory === category;
-            return (
-              <button
-                key={category}
-                role="tab"
-                aria-selected={isSelected}
-                type="button"
-                onClick={() => setSelectedCategory(category)}
-                className={`ud-btn-hard cursor-pointer px-5 py-2 text-xs font-bold uppercase tracking-[0.14em] whitespace-nowrap ${
-                  isSelected
-                    ? 'bg-[var(--cobalt)] text-[var(--yellow)]'
-                    : 'bg-[var(--white)] text-[var(--black)] hover:bg-[var(--yellow)]'
-                }`}
-              >
-                {category}
-              </button>
-            );
-          })}
-        </div>
+        <MotionReveal delay={0.08}>
+          <div
+            role="tablist"
+            aria-label="Filter projects by discipline"
+            className="mt-10 flex flex-wrap gap-3 border-t-2 border-[var(--black)] pt-6"
+          >
+            {CATEGORIES.map((category) => {
+              const isSelected = selectedCategory === category;
+              return (
+                <motion.button
+                  key={category}
+                  role="tab"
+                  aria-selected={isSelected}
+                  type="button"
+                  whileHover={prefersReduced ? undefined : { y: -2 }}
+                  whileTap={prefersReduced ? undefined : { scale: 0.97 }}
+                  transition={STUDIO_SPRING}
+                  onClick={() => setSelectedCategory(category)}
+                  className={`ud-btn-hard cursor-pointer px-5 py-2 text-xs font-bold uppercase tracking-[0.14em] whitespace-nowrap ${
+                    isSelected
+                      ? 'bg-[var(--cobalt)] text-[var(--yellow)]'
+                      : 'bg-[var(--white)] text-[var(--black)] hover:bg-[var(--yellow)]'
+                  }`}
+                >
+                  {category}
+                </motion.button>
+              );
+            })}
+          </div>
+        </MotionReveal>
       </div>
 
       <SlitDivider variant="black" />
@@ -1007,23 +891,22 @@ export function WorkSection({
         <WorkIndexDirectory items={filteredItems} onSelectWorkItem={onSelectWorkItem} />
       ) : (
         <>
-          {filteredItems.map((item) =>
-            item.worldTheme === 'enterprise' ? (
-              <EnterpriseProjectSpread
-                key={item.id}
-                item={item}
-                onSelectWorkItem={onSelectWorkItem}
-                onCommissionDirection={onCommissionDirection}
-              />
-            ) : (
-              <EditorialProjectSpread
-                key={item.id}
-                item={item}
-                onSelectWorkItem={onSelectWorkItem}
-                onCommissionDirection={onCommissionDirection}
-              />
-            ),
-          )}
+          <div className="bg-[var(--white)]">
+            <div className="mx-auto max-w-[1440px] px-6 py-14 sm:px-10 sm:py-16 lg:px-14 lg:py-20">
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-stretch">
+                {filteredItems.map((item, idx) => (
+                  <AlignedProjectCard
+                    key={item.id}
+                    item={item}
+                    index={idx}
+                    onSelectWorkItem={onSelectWorkItem}
+                    onCommissionDirection={onCommissionDirection}
+                  />
+                ))}
+              </div>
+            </div>
+            <SlitDivider variant="yellow" />
+          </div>
 
           <WorkIndexDirectory items={filteredItems} onSelectWorkItem={onSelectWorkItem} />
         </>

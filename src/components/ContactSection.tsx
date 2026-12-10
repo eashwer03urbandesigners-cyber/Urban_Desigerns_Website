@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { motion, useReducedMotion } from 'motion/react';
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { SERVICE_OPTIONS, STUDIO_CONTACT } from '../data/studioData';
 import {
@@ -8,12 +9,14 @@ import {
   SlitDivider,
   SocialIconButton,
 } from './BrandLogo';
+import { MotionReveal, ScrollParallax, STUDIO_SPRING } from './HomeMotionPrimitives';
 
 interface ContactSectionProps {
   preselectedService: string;
   preselectedBrief: string;
   variant?: 'section' | 'page';
   onOpenContactPage?: () => void;
+  showFormGrid?: boolean;
 }
 
 interface SubmissionReceipt {
@@ -34,6 +37,7 @@ export function ContactSection({
   preselectedBrief,
   variant = 'section',
   onOpenContactPage,
+  showFormGrid = true,
 }: ContactSectionProps) {
   const isPage = variant === 'page';
 
@@ -51,6 +55,7 @@ export function ContactSection({
   const [canRetrySubmit, setCanRetrySubmit] = useState(false);
   const [receipt, setReceipt] = useState<SubmissionReceipt | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const prefersReduced = useReducedMotion();
 
   // Page entrance animation for /contact: headline words slide up from mask, form fields stagger in
   useEffect(() => {
@@ -228,26 +233,35 @@ export function ContactSection({
           : 'bg-[var(--black)] text-[var(--white)]'
       }`}
     >
-      {/* Cropped oversized poster background accent */}
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute -top-10 -right-8 font-display font-black uppercase select-none ${
-          isPage ? 'text-[var(--cobalt)]/[0.08]' : 'text-[var(--yellow)]/[0.06]'
-        }`}
-        style={{ fontSize: 'clamp(7rem, 24vw, 21rem)', lineHeight: 0.8 }}
+      {/* Cropped oversized poster background accent with scroll parallax */}
+      <ScrollParallax
+        yRange={['-10%', '14%']}
+        className="pointer-events-none absolute -top-10 -right-8 z-0 select-none"
       >
-        TALK
-      </div>
+        <div
+          aria-hidden="true"
+          className={`font-display font-black uppercase ${
+            isPage ? 'text-[var(--cobalt)]/[0.08]' : 'text-[var(--yellow)]/[0.06]'
+          }`}
+          style={{ fontSize: 'clamp(7rem, 24vw, 21rem)', lineHeight: 0.8 }}
+        >
+          TALK
+        </div>
+      </ScrollParallax>
 
       <div className="relative z-10 mx-auto max-w-[1440px] px-6 py-20 sm:px-10 lg:px-14 lg:py-28">
         {/* Giant "Let's talk." Poster Header */}
         <div
-          className={`mb-14 flex flex-col justify-between gap-8 border-b-2 pb-12 lg:flex-row lg:items-end ${
-            isPage ? 'border-[var(--black)]' : 'border-[var(--yellow)]'
+          className={`flex flex-col justify-between gap-8 lg:flex-row lg:items-end ${
+            showFormGrid
+              ? `mb-14 border-b-2 pb-12 ${isPage ? 'border-[var(--black)]' : 'border-[var(--yellow)]'}`
+              : ''
           }`}
         >
           <div className="min-w-0">
-            <span
+            <motion.span
+              whileHover={prefersReduced ? undefined : { rotate: 0, scale: 1.03 }}
+              transition={STUDIO_SPRING}
               className={`inline-block -rotate-1 border-2 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.22em] ${
                 isPage
                   ? 'border-[var(--black)] bg-[var(--cobalt)] text-[var(--yellow)] shadow-[4px_4px_0_var(--black)]'
@@ -255,7 +269,7 @@ export function ContactSection({
               }`}
             >
               Start a Project
-            </span>
+            </motion.span>
 
             {isPage ? (
               <h1
@@ -307,8 +321,12 @@ export function ContactSection({
               variant={isPage ? 'cobalt' : 'yellow'}
               size="lg"
               onClick={() => {
-                const input = document.getElementById('contact-name');
-                input?.focus();
+                if (showFormGrid) {
+                  const input = document.getElementById('contact-name');
+                  input?.focus();
+                } else {
+                  onOpenContactPage?.();
+                }
               }}
               data-cursor="action"
             >
@@ -317,11 +335,14 @@ export function ContactSection({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
+        {showFormGrid && (
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
           {/* Left Column: Official Email + Copy Button, Phone, and Icon-Only Instagram / WhatsApp */}
-          <div className="flex flex-col justify-between lg:col-span-5">
+          <MotionReveal className="flex flex-col justify-between lg:col-span-5">
             <div>
-              <p
+              <motion.p
+                whileHover={prefersReduced ? undefined : { rotate: 0, scale: 1.03 }}
+                transition={STUDIO_SPRING}
                 className={`inline-block -rotate-2 border-2 px-4 py-1.5 font-script text-3xl font-bold ${
                   isPage
                     ? 'border-[var(--black)] bg-[var(--white)] text-[var(--cobalt)] shadow-[4px_4px_0_var(--black)]'
@@ -329,7 +350,7 @@ export function ContactSection({
                 }`}
               >
                 “Design. Define. Deliver.”
-              </p>
+              </motion.p>
               <p
                 className={`mt-6 max-w-md text-base leading-relaxed sm:text-lg ${
                   isPage ? 'font-medium text-[var(--black)]' : 'text-[var(--neutral)]'
@@ -365,8 +386,11 @@ export function ContactSection({
                   >
                     {STUDIO_CONTACT.email}
                   </a>
-                  <button
+                  <motion.button
                     type="button"
+                    whileHover={prefersReduced ? undefined : { scale: 1.05 }}
+                    whileTap={prefersReduced ? undefined : { scale: 0.95 }}
+                    transition={STUDIO_SPRING}
                     onClick={handleCopyEmail}
                     aria-label={copiedEmail ? 'Email copied to clipboard' : 'Copy studio email'}
                     className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border-2 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.1em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
@@ -398,7 +422,7 @@ export function ContactSection({
                     ) : (
                       <span>Copy</span>
                     )}
-                  </button>
+                  </motion.button>
                   <span className="sr-only" aria-live="polite">
                     {copiedEmail ? 'Email copied to clipboard' : ''}
                   </span>
@@ -455,7 +479,7 @@ export function ContactSection({
                 </div>
               </div>
             </div>
-          </div>
+          </MotionReveal>
 
           {/* Right Column: Single Shared Inquiry Form (name, email, service, budget, message -> /api/contact) */}
           <div
@@ -692,6 +716,7 @@ export function ContactSection({
             )}
           </div>
         </div>
+        )}
       </div>
       <SlitDivider variant={isPage ? 'black' : 'yellow'} />
     </section>

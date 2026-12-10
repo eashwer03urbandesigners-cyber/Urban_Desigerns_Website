@@ -10,6 +10,32 @@ interface CaseStudyModalProps {
   onSelectWorkItem: (item: StudioWorkItem) => void;
 }
 
+const OVERVIEW_MEDIA: Record<
+  string,
+  {
+    src: string;
+    alt: string;
+    eyebrow: string;
+    tag: string;
+    caption: string;
+  }
+> = {
+  '1-by-2-studio': {
+    src: '/assets/aistudio/Gemini_Generated_Image_vliupbvliupbvliu_2_fe7521c5.jpg',
+    alt: 'One By Two Studio desktop website showcasing Stories Woven With Emotion, Recent Stories & Journal, and Instant Booking calendar',
+    eyebrow: 'Website Preview',
+    tag: '1×2 · Creative Studio',
+    caption: 'Stories · Journal · Instant Booking',
+  },
+  'tn-29-exports-services': {
+    src: '/assets/aistudio/WhatsApp_Image_2026-12-03_at_9.26.11_PM_d67909f6.jpeg',
+    alt: 'TN 29 Attendance and Task Management App showing Home, Attendance, and To-Do mobile screens',
+    eyebrow: 'App Preview',
+    tag: 'TN29 · Mobile System',
+    caption: 'Home · Attendance · To-Do',
+  },
+};
+
 function getFirstSentence(text: string): string {
   const match = text.match(/^.*?[.!?](?:\s|$)/);
   return match ? match[0].trim() : text;
@@ -230,12 +256,37 @@ export function CaseStudyModal({
                   </div>
                 )}
 
-                {/* Pure SVG Brand Graphic Illustration Panel */}
+                {/* Project Visual Preview in Overview */}
                 <div className="mt-8">
-                  <ProjectGraphicIllustration
-                    item={item}
-                    variant={item.worldTheme === 'enterprise' ? 'phone-trio' : 'contact-sheet'}
-                  />
+                  {OVERVIEW_MEDIA[item.id] ? (
+                    <div className="border-2 border-[var(--black)] bg-[var(--neutral)] p-4 shadow-[6px_6px_0_var(--black)] sm:p-6">
+                      <div className="mb-4 flex items-center justify-between border-b-2 border-[var(--black)] pb-2.5 text-[10px] font-bold uppercase tracking-[0.2em]">
+                        <span className="inline-flex items-center gap-2 text-[var(--cobalt)]">
+                          <LogoAsterisk className="h-3.5 w-3.5" strokeWidth={12} />
+                          <span>{OVERVIEW_MEDIA[item.id].eyebrow}</span>
+                        </span>
+                        <span>{OVERVIEW_MEDIA[item.id].tag}</span>
+                      </div>
+
+                      <div className="mx-auto aspect-[3/2] w-full max-w-[600px] overflow-hidden border-2 border-[var(--black)] bg-[var(--white)]">
+                        <img
+                          src={OVERVIEW_MEDIA[item.id].src}
+                          alt={OVERVIEW_MEDIA[item.id].alt}
+                          className="block h-full w-full object-cover object-center"
+                        />
+                      </div>
+
+                      <div className="mt-4 flex items-center justify-between border-t-2 border-[var(--black)] pt-2.5 text-[10px] font-bold uppercase tracking-[0.18em]">
+                        <span>{item.lotLabel}</span>
+                        <span className="text-[var(--cobalt)]">{OVERVIEW_MEDIA[item.id].caption}</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <ProjectGraphicIllustration
+                      item={item}
+                      variant={item.worldTheme === 'enterprise' ? 'phone-trio' : 'contact-sheet'}
+                    />
+                  )}
                 </div>
 
                 {/* Clean Numbered Feature List (NO status pills) */}

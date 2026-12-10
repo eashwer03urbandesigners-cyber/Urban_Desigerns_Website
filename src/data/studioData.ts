@@ -1,5 +1,12 @@
 export type StudioRoute = '/' | '/work' | '/about' | '/services' | '/studio' | '/team' | '/contact';
 
+export interface StudioServiceSector {
+  id: string;
+  title: string;
+  detail: string;
+  formOption: string;
+}
+
 export interface StudioService {
   id: string;
   index: string;
@@ -7,6 +14,7 @@ export interface StudioService {
   shortLabel: string;
   headline: string;
   summary: string;
+  sectors?: StudioServiceSector[];
   deliverables: string[];
   stack: string[];
   formOption: string;
@@ -46,7 +54,7 @@ export interface StudioWorkItem {
 
 export interface ProcessStage {
   index: string;
-  phase: 'Design' | 'Define' | 'Architect' | 'Deliver';
+  phase: 'Design' | 'Define' | 'Deliver';
   headline: string;
   description: string;
   artifacts: string[];
@@ -140,52 +148,36 @@ export const STUDIO_SERVICES: StudioService[] = [
     formOption: 'UI/UX Design',
   },
   {
-    id: 'poster-graphic-design',
+    id: 'page-handling',
     index: '04',
-    title: 'Poster & Graphic Design',
-    shortLabel: 'Graphics',
-    headline: 'Bold typographic posters, campaign art, and editorial print systems.',
+    title: 'Page Handling',
+    shortLabel: 'Page Handling',
+    headline: 'Dedicated management across your web pages and social media channels.',
     summary:
-      'High-impact visual compositions for product launches, cultural events, and digital campaigns with unmistakable typographic hierarchy.',
-    deliverables: [
-      'Campaign key visuals & exhibition posters',
-      'Editorial layout systems & print-ready art',
-      'Custom iconography & geometric visual assets',
+      'Unified page operations split across two focused sectors—Webpage Handling and Social Media Handling—keeping your digital presence updated, responsive, and visually consistent.',
+    sectors: [
+      {
+        id: 'webpage-handling',
+        title: 'Webpage Handling',
+        detail:
+          'Ongoing website content updates, landing page rollouts, layout adjustments, speed hygiene, and live page maintenance.',
+        formOption: 'Webpage Handling',
+      },
+      {
+        id: 'social-media-handling',
+        title: 'Social Media Handling',
+        detail:
+          'Consistent visual storytelling, monthly content calendars, launch carousels, motion reels, and active channel execution.',
+        formOption: 'Social Media Handling',
+      },
     ],
-    stack: ['Editorial Grids', 'Custom Typography', 'Print & Digital Spec'],
-    formOption: 'Poster & Graphic Design',
-  },
-  {
-    id: 'social-media-management',
-    index: '05',
-    title: 'Social Media Management',
-    shortLabel: 'Social Media',
-    headline: 'Consistent visual storytelling and structured channel execution.',
-    summary:
-      'Cohesive content calendars, modular motion templates, and channel systems designed to keep modern brands sharp across every social touchpoint.',
     deliverables: [
-      'Visual content direction & monthly calendars',
-      'Motion reels, carousels & launch kits',
-      'Audience engagement & performance reporting',
+      'Webpage updates & live site maintenance',
+      'Social media calendars, reels & launch kits',
+      'Cross-channel brand & performance consistency',
     ],
-    stack: ['Content Systems', 'Motion Templates', 'Channel Strategy'],
-    formOption: 'Social Media Management',
-  },
-  {
-    id: 'digital-branding',
-    index: '06',
-    title: 'Digital Branding',
-    shortLabel: 'Branding',
-    headline: 'Distinctive brand identities built natively for screens and code.',
-    summary:
-      'Logo systems, color architecture, voice guidelines, and digital brand books crafted for startups and modern technology companies.',
-    deliverables: [
-      'Visual identity & wordmark construction',
-      'Color, typography & motion language guidelines',
-      'Complete digital brand asset kit',
-    ],
-    stack: ['Identity Systems', 'Art Direction', 'Brand Guidelines'],
-    formOption: 'Digital Branding',
+    stack: ['Web Operations', 'Content Systems', 'Social Strategy'],
+    formOption: 'Page Handling',
   },
 ];
 
@@ -221,6 +213,7 @@ export const STUDIO_WORK: StudioWorkItem[] = [
       'Client galleries',
       'Administrative functionality',
     ],
+    workflowSteps: ['Portfolio', 'Booking', 'Galleries'],
     worldTheme: 'editorial',
     facadeType: 'editorial',
   },
@@ -407,22 +400,6 @@ export const ABOUT_BREAKDOWN = [
 export const PROCESS_STAGES: ProcessStage[] = [
   {
     index: '01',
-    phase: 'Define',
-    headline: 'Audit goals, audience friction, and technical scope.',
-    description:
-      'Every project opens with direct alignment on what the product must accomplish—clarifying positioning, user flows, and release milestones.',
-    artifacts: ['Creative & Technical Brief', 'Information Architecture', 'Milestone Plan'],
-  },
-  {
-    index: '02',
-    phase: 'Architect',
-    headline: 'Map wireframes, systems, and brand foundations.',
-    description:
-      'We construct structural layouts, navigation logic, and visual hierarchy before styling—ensuring clarity never comes at the expense of visual craft.',
-    artifacts: ['Interactive Wireflows', 'Design Token Foundation', 'Engineering Blueprint'],
-  },
-  {
-    index: '03',
     phase: 'Design',
     headline: 'Execute editorial UI, motion, and brand polish.',
     description:
@@ -430,7 +407,21 @@ export const PROCESS_STAGES: ProcessStage[] = [
     artifacts: ['High-Fidelity Screens', 'Art & Motion Direction', 'Component Specifications'],
   },
   {
-    index: '04',
+    index: '02',
+    phase: 'Define',
+    headline: 'Audit goals, map wireframes, and define system foundations.',
+    description:
+      'We align on product goals, audience friction, and technical scope while constructing structural wireframes, navigation logic, information architecture, and visual hierarchy—ensuring clarity and brand foundations before production.',
+    artifacts: [
+      'Creative & Technical Brief',
+      'Information Architecture',
+      'Interactive Wireflows',
+      'Design Token Foundation',
+      'Engineering Blueprint',
+    ],
+  },
+  {
+    index: '03',
     phase: 'Deliver',
     headline: 'Ship clean, tested production code ready to scale.',
     description:
@@ -536,22 +527,28 @@ export const TEAM_PRACTICES: StudioDepartment[] = [
 
 export const STUDIO_FAQS: StudioFaq[] = [
   {
-    id: 'faq-ownership',
-    question: 'Do we receive full source code and Figma ownership?',
+    id: 'faq-specialization',
+    question: 'What does URBAN DESIGNERS specialize in?',
     answer:
-      'Yes. Every engagement includes complete ownership of the Figma design files, design tokens, and production source code repository upon delivery.',
+      'URBAN DESIGNERS is a digital product studio focused on custom website development, iOS and Android mobile apps, UI/UX design, and page handling across webpage handling and social media handling.',
   },
   {
-    id: 'faq-process',
-    question: 'How do we collaborate during a project?',
+    id: 'faq-difference',
+    question: 'What sets URBAN DESIGNERS apart from template agencies?',
     answer:
-      'We work in transparent milestones—Design, Define, Architect, Deliver—with direct access to the designers and engineers building your product.',
+      'Designers and engineers collaborate from day one under one roof—no generic templates or messy handoffs. Every typography system, interaction, and layout is built specifically for your product and engineered for production speed.',
   },
   {
-    id: 'faq-retainer',
-    question: 'Can URBAN DESIGNERS support ongoing social media and design updates?',
+    id: 'faq-workflow',
+    question: 'How does URBAN DESIGNERS take a project from idea to launch?',
     answer:
-      'Yes. Beyond one-time product launches, we collaborate with teams on ongoing social media management, campaign poster series, and iterative UI/web updates.',
+      'We work through clear, transparent milestones—Design, Define, and Deliver—with direct communication, live preview links, and full ownership of your Figma files and production code upon completion.',
+  },
+  {
+    id: 'faq-kickoff',
+    question: 'Who does URBAN DESIGNERS work with and how can we start?',
+    answer:
+      'We partner with founders, startups, creative brands, and growing businesses across web, mobile, and brand launches. Send a brief through our Contact page, WhatsApp, or email and we will reply with clear scope options.',
   },
 ];
 
@@ -559,8 +556,8 @@ export const SERVICE_OPTIONS = [
   'Website Development',
   'Mobile App Development',
   'UI/UX Design',
-  'Poster & Graphic Design',
-  'Social Media Management',
-  'Digital Branding',
+  'Page Handling',
+  'Webpage Handling',
+  'Social Media Handling',
   'Full Product Partnership',
 ];

@@ -1,17 +1,32 @@
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
 import { PROCESS_STAGES } from '../data/studioData';
 import { LogoAsterisk, SlitDivider } from './BrandLogo';
+import { MotionReveal, ScrollParallax, STUDIO_EASE, STUDIO_SPRING } from './HomeMotionPrimitives';
 
 export function ProcessSection() {
   const [selectedStage, setSelectedStage] = useState(0);
   const current = PROCESS_STAGES[selectedStage] ?? PROCESS_STAGES[0];
   const progressRatio = ((selectedStage + 1) / PROCESS_STAGES.length) * 100;
+  const prefersReduced = useReducedMotion();
 
   return (
-    <section id="process" data-cursor-contrast="cobalt" className="bg-[var(--cobalt)] text-[var(--white)]">
-      <div className="mx-auto max-w-[1440px] px-6 py-20 sm:px-10 lg:px-14 lg:py-28">
-        <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+    <section
+      id="process"
+      data-cursor-contrast="cobalt"
+      className="relative overflow-hidden bg-[var(--cobalt)] text-[var(--white)]"
+    >
+      {/* Scroll-scrubbed Yellow Asterisk Accent */}
+      <ScrollParallax
+        yRange={['-14%', '16%']}
+        rotateRange={[-15, 25]}
+        className="pointer-events-none absolute top-10 right-8 z-0 hidden opacity-[0.09] lg:block"
+      >
+        <LogoAsterisk className="h-52 w-52 text-[var(--yellow)]" strokeWidth={10} />
+      </ScrollParallax>
+
+      <div className="relative z-10 mx-auto max-w-[1440px] px-6 py-20 sm:px-10 lg:px-14 lg:py-28">
+        <MotionReveal className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <div>
             <div className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--yellow)]">
               <LogoAsterisk className="h-3.5 w-3.5" strokeWidth={12} />
@@ -29,29 +44,32 @@ export function ProcessSection() {
           </div>
 
           <p className="max-w-md text-sm leading-relaxed text-[var(--white)]/90 sm:text-base">
-            Four deliberate stages keep creative direction, visual craft, and production
+            Three deliberate stages keep creative direction, visual craft, and production
             engineering synchronized from kickoff to launch.
           </p>
-        </div>
+        </MotionReveal>
 
         {/* Continuous Yellow Slit Progress Ruler */}
-        <div className="mt-14">
+        <MotionReveal delay={0.08} className="mt-14">
           <div className="h-[2px] w-full bg-[var(--white)]/25">
             <motion.div
               animate={{ width: `${progressRatio}%` }}
-              transition={{ duration: 0.35, ease: [0.7, 0, 0.2, 1] }}
+              transition={{ duration: 0.35, ease: STUDIO_EASE }}
               className="h-[2px] bg-[var(--yellow)]"
             />
           </div>
 
-          <div className="mt-8 grid grid-cols-2 gap-6 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-3">
             {PROCESS_STAGES.map((stage, idx) => {
               const isActive = idx === selectedStage;
               return (
-                <button
+                <motion.button
                   key={stage.index}
                   type="button"
                   aria-pressed={isActive}
+                  whileHover={prefersReduced ? undefined : { y: -3 }}
+                  whileTap={prefersReduced ? undefined : { scale: 0.98 }}
+                  transition={STUDIO_SPRING}
                   onClick={() => setSelectedStage(idx)}
                   className={`cursor-pointer text-left transition-opacity focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--yellow)] ${
                     isActive ? 'opacity-100' : 'opacity-60 hover:opacity-90'
@@ -63,11 +81,11 @@ export function ProcessSection() {
                   <div className="mt-2 font-condensed text-4xl uppercase text-[var(--white)] sm:text-5xl">
                     {stage.phase}
                   </div>
-                </button>
+                </motion.button>
               );
             })}
           </div>
-        </div>
+        </MotionReveal>
 
         <AnimatePresence mode="wait">
           <motion.div
@@ -75,7 +93,7 @@ export function ProcessSection() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25, ease: [0.7, 0, 0.2, 1] }}
+            transition={{ duration: 0.25, ease: STUDIO_EASE }}
             className="mt-12 grid grid-cols-1 gap-8 border-t-2 border-[var(--white)]/30 pt-10 lg:grid-cols-12"
           >
             <div className="lg:col-span-7">
